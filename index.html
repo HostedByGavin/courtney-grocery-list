@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Courtney's Twin-Pregnancy Grocery Checklist — Hy-Vee (NW 64th St)</title>
+  <style>
+    :root {
+      --primary: #1e4d40;
+      --primary-light: #2d6a57;
+      --bg: #f5f7f6;
+      --card: #ffffff;
+      --border: #dfe7e3;
+      --text: #1f2937;
+      --muted: #5b6b64;
+      --accent-bg: #e8f2ee;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding: 24px 16px 20px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      line-height: 1.25;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+    .store-pill {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.16);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      padding: 12px 0;
+    }
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stat-group {
+      display: flex;
+      gap: 18px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      font-weight: 700;
+      display: block;
+    }
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .progress-wrap {
+      margin-top: 8px;
+      height: 7px;
+      background: #e5ece9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary-light);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .progress-fill.over { background: #dc2626; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-bg); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status-badge {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: inline-block;
+    }
+    .status-dot.saving { background: #d97706; }
+    .status-dot.error { background: #dc2626; }
+    .instructions {
+      background: var(--warn-bg);
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin: 16px 0;
+      font-size: 0.88rem;
+      color: #78350f;
+    }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .section-header {
+      background: var(--accent-bg);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+    .section-sub {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-top: 1px solid #eef2f0;
+      transition: background 0.15s ease;
+    }
+    .item-row.checked {
+      background: #f6fbf8;
+    }
+    .item-checkbox {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .item-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .item-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .item-name {
+      font-weight: 650;
+      font-size: 0.96rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .item-price {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .item-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .nutrient-tag {
+      display: inline-block;
+      margin-top: 5px;
+      background: #edf5f1;
+      color: #1c4a3d;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .hyvee-link {
+      font-size: 0.76rem;
+      color: var(--primary-light);
+      text-decoration: none;
+      margin-left: 8px;
+    }
+    .hyvee-link:hover { text-decoration: underline; }
+    details {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 16px;
+    }
+    summary {
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .meal-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+    }
+    .meal-list li { margin-bottom: 6px; }
+    .footer {
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .error-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 14px;
+      border-radius: 10px;
+      margin: 18px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="container">
+      <h1>Courtney's Twin-Pregnancy Grocery Checklist</h1>
+      <p>Check the items you want to keep for the weekly pregnancy grocery list (~$75/week budget, pregnancy food only). Every check saves automatically so Gavin can see your choices.</p>
+      <div class="store-pill">Hy-Vee KC #3 &bull; 5330 NW 64th St, Kansas City, MO 64151</div>
+    </div>
+  </div>
+
+  <div class="sticky-bar">
+    <div class="container">
+      <div class="stats-row">
+        <div class="stat-group">
+          <div>
+            <span class="stat-label">Kept Items Total</span>
+            <span class="stat-value" id="keptTotal">$0.00</span>
+            <span class="stat-sub" id="keptCount">(0 of 19 checked)</span>
+          </div>
+          <div>
+            <span class="stat-label">Weekly Target</span>
+            <span class="stat-value" style="font-size:1.05rem;color:#4b5563;">~$75.00</span>
+            <span class="stat-sub" id="fullTotal">Full list: $74.65</span>
+          </div>
+        </div>
+        <div class="status-badge" id="saveStatus">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Loading list…</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="toolbar">
+        <div class="btn-row">
+          <button id="btnCheckAll" type="button">Check All</button>
+          <button id="btnUncheckAll" type="button">Uncheck All</button>
+          <button id="btnRefresh" type="button">Refresh</button>
+        </div>
+        <span style="font-size:0.78rem;color:var(--muted);">Prices verified on Hy-Vee Aisles Online (Dec 18, 2026) &bull; Est. before tax</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="instructions">
+      <strong>How to use:</strong> Tap the checkbox next to each item you want to keep. Your choices save immediately—no login needed, and no order is placed automatically. Gavin can open this same link anytime to see what you checked.
+    </div>
+
+    <div id="listRoot"></div>
+
+    <details>
+      <summary>Quick Nutrition &amp; Sample Meal Notes (Twin Pregnancy)</summary>
+      <ul class="meal-list">
+        <li><strong>Twin-pregnancy priorities:</strong> Protein, iron (+ Vitamin C from mandarins/strawberries to boost absorption), folate, calcium, choline (eggs!), DHA (wild canned pink salmon), fiber, and 8–12+ cups/day of fluids. Confirm exact calorie/nutrient targets and any supplements with Saint Luke's Hospital Plaza OB-GYN Clinic.</li>
+        <li><strong>Easy breakfasts:</strong> Spinach &amp; egg scramble on whole wheat toast; peanut butter banana oatmeal with 2% milk &amp; walnuts; Greek yogurt parfait with thawed strawberries &amp; walnuts.</li>
+        <li><strong>Easy lunches:</strong> Wild pink salmon salad on whole wheat toast + mandarins; chicken, black bean &amp; avocado bowl; cottage cheese &amp; avocado toast + hard-boiled eggs.</li>
+        <li><strong>Easy dinners:</strong> Baked chicken breast + roasted broccoli + sweet potato; 93% lean ground beef &amp; black bean skillet with spinach; quick salmon patties with broccoli.</li>
+        <li><strong>Foods to avoid:</strong> Alcohol, high-mercury fish (shark, swordfish, king mackerel, tilefish, bigeye tuna), raw/undercooked meat/seafood/eggs, unpasteurized dairy/juices, and unheated deli meats/hot dogs.</li>
+      </ul>
+    </details>
+
+    <div class="footer">
+      Estimates based on Hy-Vee Aisles Online pricing as of Dec 18, 2026 (before tax; cottage cheese is $3.48 with Hy-Vee PERKS). Multi-week staples (42 oz oats, 16 oz peanut butter) free up ~$7–$10 in future weeks for produce or cheese swaps.
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://ydgdlcmobwtwpngyrknu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_QY4ms6oPY6bpxWOun7ggjg_81oZOKCa";
+    const DEFAULT_TOKEN = "cm-twins-2027-7f4b9a2e";
+    const BUDGET = 75.0;
+
+    const params = new URLSearchParams(window.location.search);
+    const LIST_TOKEN = params.get("token") || DEFAULT_TOKEN;
+
+    let items = [];
+    let pendingSaves = 0;
+
+    const listRoot = document.getElementById("listRoot");
+    const keptTotalEl = document.getElementById("keptTotal");
+    const keptCountEl = document.getElementById("keptCount");
+    const fullTotalEl = document.getElementById("fullTotal");
+    const progressFill = document.getElementById("progressFill");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const btnCheckAll = document.getElementById("btnCheckAll");
+    const btnUncheckAll = document.getElementById("btnUncheckAll");
+    const btnRefresh = document.getElementById("btnRefresh");
+
+    function setStatus(state, text) {
+      statusDot.className = "status-dot" + (state === "saving" ? " saving" : state === "error" ? " error" : "");
+      statusText.textContent = text;
+    }
+
+    async function callRpc(fnName, body) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(`HTTP ${res.status}: ${msg}`);
+      }
+      return res.json();
+    }
+
+    function updateSummary() {
+      const fullSum = items.reduce((acc, it) => acc + Number(it.line_total), 0);
+      const keptItems = items.filter(it => it.checked);
+      const keptSum = keptItems.reduce((acc, it) => acc + Number(it.line_total), 0);
+      keptTotalEl.textContent = `$${keptSum.toFixed(2)}`;
+      keptCountEl.textContent = `(${keptItems.length} of ${items.length} checked)`;
+      fullTotalEl.textContent = `Full list: $${fullSum.toFixed(2)}`;
+      const pct = Math.min(100, (keptSum / BUDGET) * 100);
+      progressFill.style.width = `${pct}%`;
+      progressFill.classList.toggle("over", keptSum > BUDGET + 0.01);
+
+      // Update section subtotals
+      const sections = {};
+      for (const it of items) {
+        if (!sections[it.section]) sections[it.section] = { kept: 0, full: 0 };
+        sections[it.section].full += Number(it.line_total);
+        if (it.checked) sections[it.section].kept += Number(it.line_total);
+      }
+      for (const [sec, totals] of Object.entries(sections)) {
+        const el = document.querySelector(`[data-section-sub="${CSS.escape(sec)}"]`);
+        if (el) {
+          el.textContent = `Kept: $${totals.kept.toFixed(2)} / $${totals.full.toFixed(2)}`;
+        }
+      }
+    }
+
+    function render() {
+      if (!items.length) {
+        listRoot.innerHTML = `<div class="error-box">No grocery list found for this link. Please check that you have the full URL from Gavin.</div>`;
+        return;
+      }
+      const order = [];
+      const grouped = {};
+      for (const it of items) {
+        if (!grouped[it.section]) {
+          grouped[it.section] = [];
+          order.push(it.section);
+        }
+        grouped[it.section].push(it);
+      }
+
+      listRoot.innerHTML = "";
+      for (const sec of order) {
+        const card = document.createElement("div");
+        card.className = "section-card";
+
+        const header = document.createElement("div");
+        header.className = "section-header";
+        header.innerHTML = `<span>${sec}</span><span class="section-sub" data-section-sub="${sec}"></span>`;
+        card.appendChild(header);
+
+        for (const it of grouped[sec]) {
+          const row = document.createElement("div");
+          row.className = "item-row" + (it.checked ? " checked" : "");
+          row.dataset.id = it.id;
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.className = "item-checkbox";
+          cb.id = `cb-${it.id}`;
+          cb.checked = !!it.checked;
+          cb.addEventListener("change", () => toggleItem(it.id, cb.checked, row));
+
+          const main = document.createElement("div");
+          main.className = "item-main";
+          main.innerHTML = `
+            <div class="item-title-row">
+              <label class="item-name" for="cb-${it.id}">${it.name}</label>
+              <span class="item-price">$${Number(it.line_total).toFixed(2)}</span>
+            </div>
+            <div class="item-meta">
+              ${it.quantity}
+              ${it.hyvee_url ? `<a class="hyvee-link" href="${it.hyvee_url}" target="_blank" rel="noopener">View on Hy-Vee ↗</a>` : ""}
+            </div>
+            <span class="nutrient-tag">${it.nutrients}</span>
+          `;
+
+          row.appendChild(cb);
+          row.appendChild(main);
+          card.appendChild(row);
+        }
+        listRoot.appendChild(card);
+      }
+      updateSummary();
+    }
+
+    async function toggleItem(id, checked, rowEl) {
+      const target = items.find(i => i.id === id);
+      if (!target) return;
+      target.checked = checked;
+      rowEl.classList.toggle("checked", checked);
+      updateSummary();
+
+      pendingSaves++;
+      setStatus("saving", "Saving…");
+      try {
+        await callRpc("set_courtney_grocery_item", {
+          p_token: LIST_TOKEN,
+          p_item_id: id,
+          p_checked: checked
+        });
+        pendingSaves = Math.max(0, pendingSaves - 1);
+        if (pendingSaves === 0) {
+          const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+          setStatus("ok", `All changes saved (${now})`);
+        }
+      } catch (err) {
+        pendingSaves = Math.max(0, pendingSaves - 1);
+        console.error(err);
+        setStatus("error", "Save failed — tap Refresh and try again");
+      }
+    }
+
+    async function setAll(checked) {
+      btnCheckAll.disabled = true;
+      btnUncheckAll.disabled = true;
+      setStatus("saving", "Saving all items…");
+      try {
+        await Promise.all(items.map(it => {
+          it.checked = checked;
+          return callRpc("set_courtney_grocery_item", {
+            p_token: LIST_TOKEN,
+            p_item_id: it.id,
+            p_checked: checked
+          });
+        }));
+        render();
+        const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        setStatus("ok", `All changes saved (${now})`);
+      } catch (err) {
+        console.error(err);
+        setStatus("error", "Save failed — tap Refresh");
+      } finally {
+        btnCheckAll.disabled = false;
+        btnUncheckAll.disabled = false;
+      }
+    }
+
+    async function loadList() {
+      setStatus("saving", "Loading list…");
+      try {
+        items = await callRpc("get_courtney_grocery_list", { p_token: LIST_TOKEN });
+        render();
+        setStatus("ok", "Synced — ready to check");
+      } catch (err) {
+        console.error(err);
+        listRoot.innerHTML = `<div class="error-box">Could not load the grocery list right now. Please refresh the page.</div>`;
+        setStatus("error", "Load failed");
+      }
+    }
+
+    btnCheckAll.addEventListener("click", () => setAll(true));
+    btnUncheckAll.addEventListener("click", () => setAll(false));
+    btnRefresh.addEventListener("click", loadList);
+
+    loadList();
+  </script>
+</body>
+</html>
