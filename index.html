@@ -40,9 +40,9 @@
     }
     .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
 
-    header.top { padding: calc(18px + env(safe-area-inset-top)) 0 10px; }
+    header.top { padding: calc(12px + env(safe-area-inset-top)) 0 6px; }
     .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.6px; }
+    h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.6px; }
     .sync {
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 12.5px; font-weight: 600; color: var(--muted);
@@ -59,7 +59,7 @@
       background: rgba(242, 243, 245, 0.86);
       -webkit-backdrop-filter: saturate(180%) blur(18px);
       backdrop-filter: saturate(180%) blur(18px);
-      padding: 8px 0 10px;
+      padding: 4px 0 6px;
     }
     .pill-scroll {
       display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
@@ -69,8 +69,8 @@
     .pill {
       flex: 0 0 auto;
       border: 1px solid var(--line); background: #fff; color: var(--text);
-      font: inherit; font-size: 14.5px; font-weight: 600;
-      min-height: 38px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+      font: inherit; font-size: 14px; font-weight: 600;
+      min-height: 34px; padding: 0 15px; border-radius: 999px; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
       box-shadow: 0 1px 2px rgba(17,24,39,0.04);
       transition: background .15s, color .15s;
@@ -96,12 +96,17 @@
       overflow: hidden;
     }
 
-    .item { display: flex; gap: 12px; padding: 14px 14px 14px 10px; position: relative; }
+    .item { display: flex; gap: 10px; padding: 10px 12px 10px 4px; position: relative; align-items: flex-start; }
+    .thumb {
+      flex: 0 0 auto; width: 64px; height: 64px; margin-top: 2px; border-radius: 12px;
+      object-fit: cover; background: #f5f6f8; border: 1px solid var(--line);
+    }
+    .item:not(.on) .thumb { opacity: 0.72; }
     .item + .item::before {
-      content: ""; position: absolute; top: 0; left: 60px; right: 0; height: 1px; background: var(--line);
+      content: ""; position: absolute; top: 0; left: 118px; right: 0; height: 1px; background: var(--line);
     }
     .check {
-      flex: 0 0 auto; width: 44px; height: 44px; margin-top: -4px;
+      flex: 0 0 auto; width: 40px; height: 44px; margin-top: 10px;
       display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%;
     }
     .check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -119,29 +124,29 @@
 
     .info { flex: 1; min-width: 0; }
     .row1 { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .name { font-size: 16px; font-weight: 600; letter-spacing: -0.1px; cursor: pointer; padding-top: 2px; }
+    .name { font-size: 15.5px; font-weight: 600; letter-spacing: -0.1px; cursor: pointer; padding-top: 1px; line-height: 1.25; }
     .price { font-size: 16px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 2px; }
     .item:not(.on) .name, .item:not(.on) .price { color: #4b5563; }
-    .meta { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
-    .meta a { color: var(--green); text-decoration: none; font-weight: 600; margin-left: 6px; }
-    .item-recipes { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
+    .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .meta a { color: var(--green); text-decoration: none; font-weight: 600; margin-left: 6px; white-space: nowrap; }
+    .item-recipes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 5px; }
     .item-recipes-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
-    .item-recipe-pill { border: 0; background: var(--green-soft); color: var(--green-dark); font: inherit; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; cursor: pointer; line-height: 1.25; text-align: left; }
+    .item-recipe-pill { border: 0; background: var(--green-soft); color: var(--green-dark); font: inherit; font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; cursor: pointer; line-height: 1.25; text-align: left; }
     .item-recipe-pill[data-meal="breakfast"] { background: #e6f4ee; color: #16523e; }
     .item-recipe-pill[data-meal="lunch"] { background: #e8f0fe; color: #1d4ed8; }
     .item-recipe-pill[data-meal="dinner"] { background: #f3e8ff; color: #6d28d9; }
     .item-recipe-pill[data-meal="snack"] { background: #ffedd5; color: #c2410c; }
     .item-recipe-pill:active { opacity: 0.75; }
-    .meal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 2px 14px; font-size: 12px; color: var(--muted); }
+    .meal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0 2px 8px; font-size: 12px; color: var(--muted); }
     .meal-legend .item-recipe-pill { cursor: default; font-size: 11.5px; padding: 2px 8px; }
 
-    .row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .row2 { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 7px; flex-wrap: nowrap; }
     .seg {
       display: inline-flex; background: #eef0f3; border-radius: 10px; padding: 3px; gap: 2px;
     }
     .seg button {
       border: 0; background: transparent; color: #4b5563; font: inherit;
-      font-size: 13.5px; font-weight: 600; min-height: 32px; padding: 0 13px; border-radius: 8px; cursor: pointer;
+      font-size: 12.5px; font-weight: 600; min-height: 28px; padding: 0 10px; border-radius: 8px; cursor: pointer; white-space: nowrap;
       transition: background .15s, color .15s, box-shadow .15s;
     }
     .seg button[aria-pressed="true"] { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(17,24,39,0.14); }
@@ -198,14 +203,14 @@
     }
 
     /* App tabs */
-    .apptabs { padding: 4px 0 6px; }
+    .apptabs { padding: 2px 0 4px; }
     .seg-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
       background: #e6e8ec; border-radius: 13px; padding: 3px;
     }
     .seg-tabs button {
       border: 0; background: transparent; color: #374151; font: inherit;
-      font-size: 15px; font-weight: 650; min-height: 40px; border-radius: 10px; cursor: pointer;
+      font-size: 15px; font-weight: 650; min-height: 36px; border-radius: 10px; cursor: pointer;
       transition: background .18s, box-shadow .18s, color .18s;
     }
     .seg-tabs button[aria-selected="true"] { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(17,24,39,0.14), 0 1px 1px rgba(17,24,39,0.05); }
@@ -289,10 +294,10 @@
     .week-note { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
     .r-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; }
 
-    .store { margin: 18px 0 26px; }
+    .store { margin: 10px 0 18px; }
     .store-head {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 16px; border-radius: 14px; margin-bottom: 6px;
+      padding: 9px 14px; border-radius: 14px; margin-bottom: 4px;
       background: var(--green); color: #fff;
     }
     .store-head.costco { background: var(--blue); }
@@ -300,10 +305,10 @@
     .store-sub { display: block; font-size: 12.5px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
     .store-total { text-align: right; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .store-total small { display: block; font-size: 12px; font-weight: 600; opacity: 0.9; }
-    .store .section { margin: 10px 0 12px; }
+    .store .section { margin: 8px 0 10px; }
     .week-summary {
-      margin: 14px 0 4px; padding: 12px 16px; border-radius: 14px; background: var(--card);
-      box-shadow: var(--shadow); font-size: 14px; line-height: 1.5;
+      margin: 6px 0 6px; padding: 8px 12px; border-radius: 12px; background: var(--card);
+      box-shadow: var(--shadow); font-size: 12.5px; line-height: 1.4; color: #374151;
     }
     .week-summary b { font-variant-numeric: tabular-nums; }
     .stepper {
@@ -311,12 +316,24 @@
       background: #f9fafb; overflow: hidden;
     }
     .stepper button {
-      width: 32px; height: 30px; border: 0; background: transparent; font-size: 18px; font-weight: 700;
+      width: 30px; height: 28px; border: 0; background: transparent; font-size: 18px; font-weight: 700;
       color: var(--text); cursor: pointer; line-height: 1;
     }
     .stepper button:disabled { color: #c4c8cf; cursor: default; }
     .stepper .qn { min-width: 26px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
     .unit-price { font-size: 12.5px; color: var(--muted); margin-left: 6px; }
+    @media (max-width: 380px) {
+      .thumb { width: 56px; height: 56px; }
+      .item + .item::before { left: 106px; }
+      .seg button { padding: 0 8px; font-size: 12px; }
+      .row2 { gap: 4px; }
+    }
+    .r-photo {
+      flex: 0 0 auto; width: 72px; height: 72px; border-radius: 14px; object-fit: cover;
+      background: #f5f6f8; border: 1px solid var(--line);
+    }
+    .recipe > summary { gap: 12px; padding: 12px; }
+    .r-chev { margin-top: 22px; }
   </style>
 </head>
 <body>
@@ -515,6 +532,40 @@
 
     const qtyOf = it => { const n = Number(it.qty); return Number.isFinite(n) ? n : 1; };
 
+    // Local product/food photos hosted with this page (img/<id>.jpg and img/recipes/<id>.jpg).
+    function thumbHtml(src, cls) {
+      return '<img class="' + cls + '" src="' + esc(src) + '" alt="" width="64" height="64" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.visibility=\'hidden\'" />';
+    }
+    function displayName(it) {
+      return String(it.name || "")
+        .replace(/\s*\[Costco\]\s*$/i, "")
+        .replace(/\s*\((?:[^()]*?,\s*)?Pasteurized\)/ig, m => {
+          const inner = m.replace(/^\s*\(|\)\s*$/g, "").split(",").map(s => s.trim()).filter(s => !/^pasteurized$/i.test(s));
+          return inner.length ? " (" + inner.join(", ") + ")" : "";
+        })
+        .replace(/\s{2,}/g, " ").trim();
+    }
+    // Short single meta line, e.g. "24-ct pack · ~$7.82" or "1 × tray (~1.85 lb)".
+    function shortMeta(it, costco) {
+      const q = qtyOf(it);
+      let unit = String(it.unit_label || "").trim();
+      if (!unit) {
+        const raw = String(it.quantity || "").replace(/^\s*\d+\s*×\s*/, "").replace(/\s*\([^)]*\)/g, "").replace(/\s*·\s*weekly share\s*$/i, "").trim();
+        return raw ? (q !== 1 ? q + " × " : "") + raw : (q !== 1 ? "Qty " + q : "");
+      }
+      unit = unit.replace(/\s*·\s*weekly share\s*$/i, "");
+      let price = "";
+      const pm = unit.match(/~\$[\d.]+(?:-\$?[\d.]+)?/);
+      if (pm) price = pm[0];
+      unit = unit.replace(/\s*\(([^)]*)\)/g, (m, inner) => {
+        const keep = inner.split(",").map(s => s.trim()).filter(s => s && !/\$|lasts|\/wk|wks?\b/i.test(s));
+        return keep.length ? " (" + keep.join(", ") + ")" : "";
+      }).replace(/\s{2,}/g, " ").trim();
+      let s = (costco && q === 1) ? unit : (q + " × " + unit);
+      if (costco && price) s += " · " + price;
+      return s;
+    }
+
     let recipeMap = {};
     function shortRecipeTitle(title) {
       if (!title) return "";
@@ -545,14 +596,16 @@
       row.className = "item" + (it.checked ? " on" : "");
       row.dataset.id = it.id;
       const linkLabel = costco ? "Costco ↗" : "Hy-Vee ↗";
+      const dname = displayName(it);
       const unit = it.unit_label ? it.unit_label : it.quantity;
       row.innerHTML =
-        '<label class="check"><input type="checkbox" data-check="' + esc(it.id) + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(it.name) + '" />' +
+        '<label class="check"><input type="checkbox" data-check="' + esc(it.id) + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(dname) + '" />' +
         '<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>' +
+        thumbHtml('img/' + encodeURIComponent(it.id) + '.jpg', 'thumb') +
         '<div class="info">' +
-          '<div class="row1"><span class="name">' + esc(it.name) + '</span><span class="price" data-price="' + esc(it.id) + '">' + money(it.line_total) + (costco ? "/wk" : "") + '</span></div>' +
-          '<div class="meta"><span data-qtytext="' + esc(it.id) + '">' + esc(q + " × " + (unit || "")) + '</span><span class="unit-price">' + money(it.unit_price) + (costco ? "/wk" : "") + ' each</span>' + (it.hyvee_url ? ' <a href="' + esc(it.hyvee_url) + '" target="_blank" rel="noopener">' + linkLabel + '</a>' : "") + '</div>' +
-          ((recipeMap[it.id] && recipeMap[it.id].length) ? '<div class="item-recipes"><span class="item-recipes-lbl">Recipe:</span>' + recipeMap[it.id].map(r => '<button type="button" class="item-recipe-pill" data-meal="' + esc(r.meal) + '" data-open-recipe="' + esc(r.id) + '">' + esc(r.title) + '</button>').join("") + '</div>' : "") +
+          '<div class="row1"><span class="name">' + esc(dname) + '</span><span class="price" data-price="' + esc(it.id) + '">' + money(it.line_total) + (costco ? "/wk" : "") + '</span></div>' +
+          '<div class="meta"><span data-qtytext="' + esc(it.id) + '">' + esc(shortMeta(it, costco)) + '</span>' + (it.hyvee_url ? ' <a href="' + esc(it.hyvee_url) + '" target="_blank" rel="noopener">' + linkLabel + '</a>' : "") + '</div>' +
+          ((recipeMap[it.id] && recipeMap[it.id].length) ? '<div class="item-recipes">' + recipeMap[it.id].map(r => '<button type="button" class="item-recipe-pill" data-meal="' + esc(r.meal) + '" data-open-recipe="' + esc(r.id) + '">' + esc(r.title) + '</button>').join("") + '</div>' : "") +
           '<div class="row2"><div class="stepper" role="group" aria-label="Quantity for ' + esc(it.name) + '">' +
             '<button type="button" data-qty-step="-1" data-id="' + esc(it.id) + '" aria-label="Decrease quantity"' + (q <= 0 ? " disabled" : "") + '>−</button>' +
             '<span class="qn" data-qty="' + esc(it.id) + '">' + q + '</span>' +
@@ -619,7 +672,7 @@
       listRoot.appendChild(summary);
       const legend = document.createElement("div");
       legend.className = "meal-legend";
-      legend.innerHTML = '<span>Recipe key:</span>' +
+      legend.innerHTML = '' +
         '<span class="item-recipe-pill" data-meal="breakfast">Breakfast</span>' +
         '<span class="item-recipe-pill" data-meal="lunch">Lunch</span>' +
         '<span class="item-recipe-pill" data-meal="dinner">Dinner</span>' +
@@ -651,7 +704,7 @@
         if (row) {
           row.querySelector("[data-qty]").textContent = next;
           row.querySelector("[data-price]").textContent = money(it.line_total) + (isCostco(it) ? "/wk" : "");
-          row.querySelector("[data-qtytext]").textContent = it.quantity;
+          row.querySelector("[data-qtytext]").textContent = shortMeta(it, isCostco(it));
           row.querySelector('[data-qty-step="-1"]').disabled = next <= 0;
           row.querySelector('[data-qty-step="1"]').disabled = next >= 99;
         }
@@ -865,7 +918,7 @@
       const tags = (r.tags || []).map(t => '<span class="r-tag">' + esc(t) + "</span>").join("");
       return '<details class="recipe" data-meal="' + meal + '" data-recipe="' + esc(r.id) + '">' +
         '<summary>' +
-          '<span class="r-emoji" aria-hidden="true">' + MEAL_ICON[meal] + '</span>' +
+          thumbHtml('img/recipes/' + encodeURIComponent(r.id) + '.jpg', 'r-photo') +
           '<span class="r-sum">' +
             '<span class="r-meal">' + MEAL_LABEL[meal] + '</span>' +
             '<span class="r-title" style="display:block">' + esc(r.title) + '</span>' +
