@@ -278,6 +278,35 @@
     }
     .week-note { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
     .r-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+    .store { margin: 18px 0 26px; }
+    .store-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 16px; border-radius: 14px; margin-bottom: 6px;
+      background: var(--green); color: #fff;
+    }
+    .store-head.costco { background: var(--blue); }
+    .store-name { font-size: 17px; font-weight: 800; letter-spacing: 0.2px; }
+    .store-sub { display: block; font-size: 12.5px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
+    .store-total { text-align: right; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .store-total small { display: block; font-size: 12px; font-weight: 600; opacity: 0.9; }
+    .store .section { margin: 10px 0 12px; }
+    .week-summary {
+      margin: 14px 0 4px; padding: 12px 16px; border-radius: 14px; background: var(--card);
+      box-shadow: var(--shadow); font-size: 14px; line-height: 1.5;
+    }
+    .week-summary b { font-variant-numeric: tabular-nums; }
+    .stepper {
+      display: inline-flex; align-items: center; border: 1px solid #e5e7eb; border-radius: 999px;
+      background: #f9fafb; overflow: hidden;
+    }
+    .stepper button {
+      width: 32px; height: 30px; border: 0; background: transparent; font-size: 18px; font-weight: 700;
+      color: var(--text); cursor: pointer; line-height: 1;
+    }
+    .stepper button:disabled { color: #c4c8cf; cursor: default; }
+    .stepper .qn { min-width: 26px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
+    .unit-price { font-size: 12.5px; color: var(--muted); margin-left: 6px; }
   </style>
 </head>
 <body>
@@ -313,9 +342,9 @@
     <details class="more">
       <summary>Meal &amp; nutrition notes</summary>
       <ul>
-        <li><strong>Priorities:</strong> Protein, iron (+ vitamin C), folate, calcium, choline (eggs), DHA (salmon), fiber, fluids.</li>
+        <li><strong>Priorities:</strong> Protein, iron (+ vitamin C), folate, calcium, choline (eggs), DHA (low-mercury fish or walnuts), fiber, fluids.</li>
         <li><strong>Breakfasts:</strong> Egg &amp; spinach scramble on sourdough; yogurt parfait with strawberries; PB banana oatmeal.</li>
-        <li><strong>Lunches:</strong> Salmon salad on sourdough; chicken, black bean &amp; avocado bowl.</li>
+        <li><strong>Lunches:</strong> Egg salad on sourdough; leftover chicken, sweet potato &amp; broccoli bowls.</li>
         <li><strong>Dinners:</strong> Baked chicken, broccoli &amp; sweet potato; beef &amp; black bean skillet.</li>
         <li><strong>Avoid:</strong> Alcohol, high-mercury fish, raw/undercooked meat, seafood or eggs, unpasteurized dairy.</li>
         <li>Hy-Vee standard pickup is free. Costco items are bulk buys shown at their weekly share.</li>
@@ -446,11 +475,100 @@
         if (!sections[it.section]) sections[it.section] = { kept: 0, n: 0 };
         if (it.checked) { sections[it.section].kept += Number(it.line_total); sections[it.section].n++; }
       }
+      const storeCalc = costco => {
+        const all = items.filter(i => isCostco(i) === costco);
+        const sel = all.filter(i => i.checked && matches(i));
+        return { sel: sel.length, sum: sel.reduce((a, i) => a + Number(i.line_total), 0) };
+      };
+      for (const costco of [false, true]) {
+        const t = storeCalc(costco);
+        const key = costco ? "costco" : "hyvee";
+        const sub = document.querySelector('[data-store-sub="' + key + '"]');
+        const tot = document.querySelector('[data-store-total="' + key + '"]');
+        if (sub) sub.textContent = t.sel + " selected item" + (t.sel === 1 ? "" : "s");
+        if (tot) tot.innerHTML = costco
+          ? money(t.sum) + "<small>per week share</small>"
+          : money(t.sum) + "<small>+ " + money(Math.round(Math.round(t.sum * 100) * HV_TAX_RATE) / 100) + " est. tax</small>";
+      }
+      const ws = document.getElementById("weekSummary");
+      if (ws) {
+        const hvT = storeCalc(false).sum, coT = storeCalc(true).sum;
+        const hvC = Math.round(hvT * 100), txC = Math.round(hvC * HV_TAX_RATE);
+        ws.innerHTML = "Weekly total: <b>" + money(hvT) + "</b> Hy-Vee + <b>" + money(txC / 100) + "</b> est. tax + <b>" + money(coT) + "</b> Costco weekly share = <b>" + money((hvC + txC) / 100 + coT) + "</b>";
+      }
       for (const [sec, t] of Object.entries(sections)) {
         const el = document.querySelector('[data-section-sub="' + CSS.escape(sec) + '"]');
         if (el) el.textContent = t.n + " selected · " + money(t.kept) + (sec.toLowerCase().includes("costco") ? "/wk" : "");
       }
       updateCounts();
+    }
+
+    const qtyOf = it => { const n = Number(it.qty); return Number.isFinite(n) ? n : 1; };
+
+    function itemRow(it, costco) {
+      const f = freqOf(it);
+      const q = qtyOf(it);
+      const row = document.createElement("div");
+      row.className = "item" + (it.checked ? " on" : "");
+      row.dataset.id = it.id;
+      const linkLabel = costco ? "Costco ↗" : "Hy-Vee ↗";
+      const unit = it.unit_label ? it.unit_label : it.quantity;
+      row.innerHTML =
+        '<label class="check"><input type="checkbox" data-check="' + esc(it.id) + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(it.name) + '" />' +
+        '<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>' +
+        '<div class="info">' +
+          '<div class="row1"><span class="name">' + esc(it.name) + '</span><span class="price" data-price="' + esc(it.id) + '">' + money(it.line_total) + (costco ? "/wk" : "") + '</span></div>' +
+          '<div class="meta"><span data-qtytext="' + esc(it.id) + '">' + esc(q + " × " + (unit || "")) + '</span><span class="unit-price">' + money(it.unit_price) + (costco ? "/wk" : "") + ' each</span>' + (it.hyvee_url ? ' <a href="' + esc(it.hyvee_url) + '" target="_blank" rel="noopener">' + linkLabel + '</a>' : "") + '</div>' +
+          '<div class="row2"><div class="stepper" role="group" aria-label="Quantity for ' + esc(it.name) + '">' +
+            '<button type="button" data-qty-step="-1" data-id="' + esc(it.id) + '" aria-label="Decrease quantity"' + (q <= 0 ? " disabled" : "") + '>−</button>' +
+            '<span class="qn" data-qty="' + esc(it.id) + '">' + q + '</span>' +
+            '<button type="button" data-qty-step="1" data-id="' + esc(it.id) + '" aria-label="Increase quantity"' + (q >= 99 ? " disabled" : "") + '>+</button>' +
+          '</div><div class="seg" role="group" aria-label="Weekly or one-time">' +
+            '<button type="button" data-freq="weekly" data-id="' + esc(it.id) + '" aria-pressed="' + (f === "weekly") + '">Weekly</button>' +
+            '<button type="button" data-freq="one_time" data-id="' + esc(it.id) + '" aria-pressed="' + (f === "one_time") + '">One-Time</button>' +
+          '</div></div>' +
+        '</div>';
+      return row;
+    }
+
+    function storeBlock(costco, shownRef) {
+      const storeItems = items.filter(i => isCostco(i) === costco);
+      const order = [];
+      const grouped = {};
+      for (const it of storeItems) {
+        if (!grouped[it.section]) { grouped[it.section] = []; order.push(it.section); }
+        grouped[it.section].push(it);
+      }
+      const store = document.createElement("div");
+      store.className = "store";
+      store.dataset.store = costco ? "costco" : "hyvee";
+      const head = document.createElement("div");
+      head.className = "store-head" + (costco ? " costco" : "");
+      const key = costco ? "costco" : "hyvee";
+      head.innerHTML = '<div><span class="store-name">' + (costco ? "Costco · Periodic Restock" : "Hy-Vee · Weekly Order") + '</span>' +
+        '<span class="store-sub" data-store-sub="' + key + '"></span></div>' +
+        '<div class="store-total" data-store-total="' + key + '"></div>';
+      store.appendChild(head);
+      let any = false;
+      for (const sec of order) {
+        const visible = grouped[sec].filter(matches);
+        if (!visible.length) continue;
+        any = true;
+        const section = document.createElement("section");
+        section.className = "section";
+        const sh = document.createElement("div");
+        sh.className = "section-head";
+        const label = costco ? "Bulk items · shown at weekly share" : sec;
+        sh.innerHTML = '<span class="section-title' + (costco ? " costco" : "") + '">' + esc(label) + '</span>' +
+          '<span class="section-sub" data-section-sub="' + esc(sec) + '"></span>';
+        section.appendChild(sh);
+        const card = document.createElement("div");
+        card.className = "card";
+        for (const it of visible) { shownRef.n++; card.appendChild(itemRow(it, costco)); }
+        section.appendChild(card);
+        store.appendChild(section);
+      }
+      return any ? store : null;
     }
 
     function render() {
@@ -459,55 +577,68 @@
         updateTotals();
         return;
       }
-      const order = [];
-      const grouped = {};
-      for (const it of items) {
-        if (!grouped[it.section]) { grouped[it.section] = []; order.push(it.section); }
-        grouped[it.section].push(it);
-      }
       listRoot.innerHTML = "";
-      let shown = 0;
-      for (const sec of order) {
-        const visible = grouped[sec].filter(matches);
-        if (!visible.length) continue;
-        const costco = /costco/i.test(sec);
-        const section = document.createElement("section");
-        section.className = "section";
-        const head = document.createElement("div");
-        head.className = "section-head";
-        head.innerHTML = '<span class="section-title' + (costco ? " costco" : "") + '">' + esc(costco ? "Costco · Bulk" : sec) + '</span>' +
-          '<span class="section-sub" data-section-sub="' + esc(sec) + '"></span>';
-        section.appendChild(head);
-        const card = document.createElement("div");
-        card.className = "card";
-        for (const it of visible) {
-          shown++;
-          const f = freqOf(it);
-          const row = document.createElement("div");
-          row.className = "item" + (it.checked ? " on" : "");
-          row.dataset.id = it.id;
-          const linkLabel = costco ? "Costco ↗" : "Hy-Vee ↗";
-          row.innerHTML =
-            '<label class="check"><input type="checkbox" data-check="' + esc(it.id) + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(it.name) + '" />' +
-            '<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>' +
-            '<div class="info">' +
-              '<div class="row1"><span class="name">' + esc(it.name) + '</span><span class="price">' + money(it.line_total) + (costco ? "/wk" : "") + '</span></div>' +
-              '<div class="meta">' + esc(it.quantity) + (it.hyvee_url ? ' <a href="' + esc(it.hyvee_url) + '" target="_blank" rel="noopener">' + linkLabel + '</a>' : "") + '</div>' +
-              '<div class="row2"><div class="seg" role="group" aria-label="Weekly or one-time">' +
-                '<button type="button" data-freq="weekly" data-id="' + esc(it.id) + '" aria-pressed="' + (f === "weekly") + '">Weekly</button>' +
-                '<button type="button" data-freq="one_time" data-id="' + esc(it.id) + '" aria-pressed="' + (f === "one_time") + '">One-Time</button>' +
-              '</div></div>' +
-            '</div>';
-          card.appendChild(row);
-        }
-        section.appendChild(card);
-        listRoot.appendChild(section);
-      }
-      if (!shown) {
+      const shownRef = { n: 0 };
+      const summary = document.createElement("div");
+      summary.className = "week-summary";
+      summary.id = "weekSummary";
+      listRoot.appendChild(summary);
+      const hv = storeBlock(false, shownRef);
+      const co = storeBlock(true, shownRef);
+      if (hv) listRoot.appendChild(hv);
+      if (co) listRoot.appendChild(co);
+      if (!shownRef.n) {
         const labels = { selected: "No items selected yet.", weekly: "No weekly items.", one_time: "No one-time items yet." };
         listRoot.innerHTML = '<div class="empty">' + (labels[filter] || "Nothing here.") + '</div>';
       }
       updateTotals();
+    }
+
+    const qtyTimers = {};
+    function changeQty(id, step) {
+      const it = items.find(i => i.id === id);
+      if (!it) return;
+      const next = Math.max(0, Math.min(99, qtyOf(it) + step));
+      if (next === qtyOf(it)) return;
+      it.qty = next;
+      it.line_total = Math.round(next * Number(it.unit_price) * 100) / 100;
+      it.quantity = next + " × " + (it.unit_label || "");
+      if (filter === "selected") { render(); }
+      else {
+        const row = listRoot.querySelector('.item[data-id="' + CSS.escape(id) + '"]');
+        if (row) {
+          row.querySelector("[data-qty]").textContent = next;
+          row.querySelector("[data-price]").textContent = money(it.line_total) + (isCostco(it) ? "/wk" : "");
+          row.querySelector("[data-qtytext]").textContent = it.quantity;
+          row.querySelector('[data-qty-step="-1"]').disabled = next <= 0;
+          row.querySelector('[data-qty-step="1"]').disabled = next >= 99;
+        }
+        updateTotals();
+      }
+      clearTimeout(qtyTimers[id]);
+      qtyTimers[id] = setTimeout(() => saveQty(id), 450);
+    }
+
+    async function saveQty(id) {
+      const it = items.find(i => i.id === id);
+      if (!it) return;
+      const sent = qtyOf(it);
+      pendingSaves++;
+      setStatus("saving", "Saving…");
+      try {
+        const res = await callRpc("set_courtney_grocery_qty", { p_token: LIST_TOKEN, p_item_id: id, p_qty: sent });
+        if (Array.isArray(res) && res[0] && qtyOf(it) === sent) {
+          it.line_total = Number(res[0].line_total);
+          it.quantity = res[0].quantity;
+        }
+        pendingSaves = Math.max(0, pendingSaves - 1);
+        if (pendingSaves === 0 && !hadError) savedNow();
+      } catch (err) {
+        pendingSaves = Math.max(0, pendingSaves - 1);
+        hadError = true;
+        console.error(err);
+        setStatus("error", "Not saved · tap to retry");
+      }
     }
 
     listRoot.addEventListener("change", e => {
@@ -515,6 +646,8 @@
       if (cb) toggleChecked(cb.dataset.check, cb.checked);
     });
     listRoot.addEventListener("click", e => {
+      const qb = e.target.closest("button[data-qty-step]");
+      if (qb) { changeQty(qb.dataset.id, Number(qb.dataset.qtyStep)); return; }
       const b = e.target.closest(".seg button[data-freq]");
       if (b) { setFrequency(b.dataset.id, b.dataset.freq); return; }
       const nm = e.target.closest(".name");
