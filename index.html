@@ -127,7 +127,13 @@
     .item-recipes { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
     .item-recipes-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
     .item-recipe-pill { border: 0; background: var(--green-soft); color: var(--green-dark); font: inherit; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; cursor: pointer; line-height: 1.25; text-align: left; }
+    .item-recipe-pill[data-meal="breakfast"] { background: #e6f4ee; color: #16523e; }
+    .item-recipe-pill[data-meal="lunch"] { background: #e8f0fe; color: #1d4ed8; }
+    .item-recipe-pill[data-meal="dinner"] { background: #f3e8ff; color: #6d28d9; }
+    .item-recipe-pill[data-meal="snack"] { background: #ffedd5; color: #c2410c; }
     .item-recipe-pill:active { opacity: 0.75; }
+    .meal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 2px 14px; font-size: 12px; color: var(--muted); }
+    .meal-legend .item-recipe-pill { cursor: default; font-size: 11.5px; padding: 2px 8px; }
 
     .row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .seg {
@@ -525,7 +531,7 @@
           if (!g || !g.item_id) continue;
           if (!map[g.item_id]) map[g.item_id] = [];
           if (!map[g.item_id].some(x => x.id === r.id)) {
-            map[g.item_id].push({ id: r.id, title: label });
+            map[g.item_id].push({ id: r.id, title: label, meal: (r.meal_type || "dinner").toLowerCase() });
           }
         }
       }
@@ -546,7 +552,7 @@
         '<div class="info">' +
           '<div class="row1"><span class="name">' + esc(it.name) + '</span><span class="price" data-price="' + esc(it.id) + '">' + money(it.line_total) + (costco ? "/wk" : "") + '</span></div>' +
           '<div class="meta"><span data-qtytext="' + esc(it.id) + '">' + esc(q + " × " + (unit || "")) + '</span><span class="unit-price">' + money(it.unit_price) + (costco ? "/wk" : "") + ' each</span>' + (it.hyvee_url ? ' <a href="' + esc(it.hyvee_url) + '" target="_blank" rel="noopener">' + linkLabel + '</a>' : "") + '</div>' +
-          ((recipeMap[it.id] && recipeMap[it.id].length) ? '<div class="item-recipes"><span class="item-recipes-lbl">Recipe:</span>' + recipeMap[it.id].map(r => '<button type="button" class="item-recipe-pill" data-open-recipe="' + esc(r.id) + '">' + esc(r.title) + '</button>').join("") + '</div>' : "") +
+          ((recipeMap[it.id] && recipeMap[it.id].length) ? '<div class="item-recipes"><span class="item-recipes-lbl">Recipe:</span>' + recipeMap[it.id].map(r => '<button type="button" class="item-recipe-pill" data-meal="' + esc(r.meal) + '" data-open-recipe="' + esc(r.id) + '">' + esc(r.title) + '</button>').join("") + '</div>' : "") +
           '<div class="row2"><div class="stepper" role="group" aria-label="Quantity for ' + esc(it.name) + '">' +
             '<button type="button" data-qty-step="-1" data-id="' + esc(it.id) + '" aria-label="Decrease quantity"' + (q <= 0 ? " disabled" : "") + '>−</button>' +
             '<span class="qn" data-qty="' + esc(it.id) + '">' + q + '</span>' +
@@ -611,6 +617,14 @@
       summary.className = "week-summary";
       summary.id = "weekSummary";
       listRoot.appendChild(summary);
+      const legend = document.createElement("div");
+      legend.className = "meal-legend";
+      legend.innerHTML = '<span>Recipe key:</span>' +
+        '<span class="item-recipe-pill" data-meal="breakfast">Breakfast</span>' +
+        '<span class="item-recipe-pill" data-meal="lunch">Lunch</span>' +
+        '<span class="item-recipe-pill" data-meal="dinner">Dinner</span>' +
+        '<span class="item-recipe-pill" data-meal="snack">Snack</span>';
+      listRoot.appendChild(legend);
       const hv = storeBlock(false, shownRef);
       const co = storeBlock(true, shownRef);
       if (hv) listRoot.appendChild(hv);
