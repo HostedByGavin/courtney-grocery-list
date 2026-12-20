@@ -334,6 +334,83 @@
     }
     .recipe > summary { gap: 12px; padding: 12px; }
     .r-chev { margin-top: 22px; }
+
+    /* ===== Photo-card grid layout ===== */
+    .wrap { max-width: 1180px; }
+    .pill-scroll { max-width: 1180px; }
+    .buybar-inner { max-width: 1156px; }
+    #recipesView .wrap { max-width: 760px; }
+    .type-filters { padding-top: 0; }
+    .type-filters .pill { font-size: 13px; min-height: 31px; padding: 0 12px; background: #fff; }
+    .type-filters .pill[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+    .type-filters .pill[aria-pressed="true"] .n { color: rgba(255,255,255,0.8); }
+    .cart-link-row { display: flex; justify-content: flex-end; margin: 2px 2px 0; }
+    .cart-link { font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none; }
+    .grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+      background: transparent; box-shadow: none; overflow: visible; border-radius: 0;
+    }
+    @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+    @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+    .grid .item {
+      display: flex; flex-direction: column; padding: 0; gap: 0;
+      background: var(--card); border: 1.5px solid rgba(17,24,39,0.06); border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(17,24,39,0.04); overflow: hidden;
+      transition: border-color .15s, background .15s, opacity .15s;
+    }
+    .grid .item + .item::before { display: none; }
+    .grid .item.on { border-color: rgba(31,107,82,0.55); background: #fbfdfc; }
+    .grid .item:not(.on) { background: #fafafa; }
+    .photo-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #fff; }
+    .grid .item:not(.on) .photo-wrap { background: #f7f7f8; }
+    .photo-btn { display: block; width: 100%; height: 100%; border: 0; padding: 10px; background: transparent; cursor: zoom-in; }
+    .grid .thumb {
+      width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; object-fit: contain; background: transparent;
+      transition: opacity .15s, filter .15s;
+    }
+    .grid .item:not(.on) .thumb { opacity: 0.5; filter: grayscale(0.55); }
+    .grid .check {
+      position: absolute; top: 6px; left: 6px; z-index: 2; width: 40px; height: 40px; margin: 0;
+    }
+    .grid .check .box { width: 28px; height: 28px; box-shadow: 0 1px 4px rgba(17,24,39,0.18); background: rgba(255,255,255,0.95); }
+    .grid .check input:checked + .box { background: var(--green); }
+    .zoom-hint {
+      position: absolute; right: 7px; bottom: 7px; width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(17,24,39,0.55); color: #fff; display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .zoom-hint svg { width: 13px; height: 13px; }
+    .grid .info { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; border-top: 1px solid var(--line); }
+    .grid .row1 { gap: 6px; }
+    .grid .name { font-size: 14px; line-height: 1.25; }
+    .grid .price { font-size: 14.5px; padding-top: 0; }
+    .grid .item:not(.on) .name, .grid .item:not(.on) .price { color: #6b7280; }
+    .grid .meta { font-size: 12px; margin-top: 0; }
+    .grid .meta a { margin-left: 4px; }
+    .grid .unit-price { margin-left: 0; font-size: 11.5px; }
+    .grid .item-recipes { margin-top: 2px; gap: 3px; }
+    .grid .item-recipe-pill { font-size: 10.5px; padding: 2px 6px; }
+    .grid .row2 { margin-top: auto; padding-top: 6px; gap: 4px; flex-wrap: wrap; }
+    .grid .stepper button { width: 28px; height: 28px; }
+    .grid .stepper .qn { min-width: 22px; font-size: 13.5px; }
+    .grid .seg { padding: 2px; }
+    .grid .seg button { font-size: 11.5px; min-height: 26px; padding: 0 7px; }
+    @media (max-width: 380px) {
+      .grid .thumb { width: 100%; height: 100%; }
+      .grid .seg button { padding: 0 6px; font-size: 11px; }
+    }
+
+    /* Lightbox */
+    .lb { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 60; padding: 16px; }
+    .lb.open { display: flex; }
+    .lb img { max-width: min(94vw, 720px); max-height: 62vh; object-fit: contain; background: #fff; border-radius: 14px; padding: 10px; }
+    .lb .cap { color: #fff; text-align: center; margin-top: 12px; font-size: 15px; line-height: 1.35; max-width: 92vw; }
+    .lb .cap small { display: block; color: #d1d5db; font-size: 13px; margin-top: 3px; }
+    .lb .cap .lb-recipes { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 8px; }
+    .lb .cap a { display: inline-block; margin-top: 8px; color: #fff; font-weight: 600; font-size: 13.5px; }
+    .lb .close { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 12px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.16); color: #fff; font-size: 24px; cursor: pointer; }
+    .lb .nav { position: absolute; top: 46%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.16); color: #fff; font-size: 26px; cursor: pointer; }
+    .lb .prev { left: 8px; } .lb .next { right: 8px; }
   </style>
 </head>
 <body>
@@ -361,11 +438,13 @@
       <button class="pill" type="button" data-filter="weekly" aria-pressed="false">Weekly <span class="n" data-count="weekly"></span></button>
       <button class="pill" type="button" data-filter="one_time" aria-pressed="false">One-Time <span class="n" data-count="one_time"></span></button>
     </div>
+    <div class="pill-scroll type-filters" id="typeFilters" role="group" aria-label="Filter by product type"></div>
   </nav>
 
   <main class="wrap">
     <div id="listRoot"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
 
+    <div class="cart-link-row"><a class="cart-link" href="cart.html">Hy-Vee Cart Photos ›</a></div>
     <details class="more">
       <summary>Meal &amp; nutrition notes</summary>
       <ul>
@@ -411,6 +490,14 @@
     </div>
   </div>
 
+  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Product photo">
+    <button class="close" type="button" aria-label="Close">×</button>
+    <button class="nav prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lbImg" alt="" />
+    <button class="nav next" type="button" aria-label="Next photo">›</button>
+    <div class="cap" id="lbCap"></div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://ydgdlcmobwtwpngyrknu.supabase.co";
     const SUPABASE_KEY = "sb_publishable_QY4ms6oPY6bpxWOun7ggjg_81oZOKCa";
@@ -420,6 +507,33 @@
 
     let items = [];
     let filter = "all";
+    let typeFilter = "all";
+    const TYPE_ORDER = [
+      ["produce", "Produce"], ["dairy", "Dairy & Cheese"], ["meat", "Meat & Protein"],
+      ["bakery", "Bakery & Bread"], ["pantry", "Pantry & Spices"], ["snacks", "Snacks"],
+      ["frozen", "Frozen & Drinks"]
+    ];
+    function typeOf(it) {
+      const sec = String(it.section || "").toLowerCase();
+      const id = String(it.id || "");
+      const nm = String(it.name || "").toLowerCase();
+      if (isCostco(it) || sec === "snacks") {
+        if (/egg/.test(id) || /ground beef|chicken/.test(nm)) return "meat";
+        if (/milk|butter|babybel|cheese/.test(id + " " + nm)) return "dairy";
+        if (/pita|bread|tortilla/.test(id + " " + nm)) return "bakery";
+        if (/apple(?!sauce)|blueberr|corn|bell-pepper|grape/.test(id) || /potato/.test(id)) return "produce";
+        if (/coffee/.test(id)) return "frozen";
+        return "snacks";
+      }
+      if (sec.startsWith("produce") || sec.startsWith("veggie")) return "produce";
+      if (sec.startsWith("dairy")) return "dairy";
+      if (sec.startsWith("meat")) return "meat";
+      if (sec.startsWith("bakery")) return "bakery";
+      if (sec.startsWith("pantry")) return "pantry";
+      if (sec.startsWith("cracker") || sec.startsWith("snack")) return "snacks";
+      if (sec.startsWith("frozen") || sec.startsWith("beverage")) return "frozen";
+      return "pantry";
+    }
     let pendingSaves = 0;
     let hadError = false;
 
@@ -461,6 +575,7 @@
     }
 
     function matches(it) {
+      if (typeFilter !== "all" && typeOf(it) !== typeFilter) return false;
       if (filter === "selected") return !!it.checked;
       if (filter === "weekly") return freqOf(it) === "weekly";
       if (filter === "one_time") return freqOf(it) === "one_time";
@@ -528,6 +643,27 @@
         if (el) el.textContent = t.n + " selected · " + money(t.kept) + (sec.toLowerCase().includes("costco") ? "/wk" : "");
       }
       updateCounts();
+      renderTypeFilters();
+    }
+
+    function renderTypeFilters() {
+      const el = document.getElementById("typeFilters");
+      if (!el) return;
+      const base = items.filter(it => {
+        if (filter === "selected") return !!it.checked;
+        if (filter === "weekly") return freqOf(it) === "weekly";
+        if (filter === "one_time") return freqOf(it) === "one_time";
+        return true;
+      });
+      const counts = {};
+      for (const it of base) { const t = typeOf(it); counts[t] = (counts[t] || 0) + 1; }
+      if (typeFilter !== "all" && !counts[typeFilter]) typeFilter = "all";
+      let html = '<button class="pill" type="button" data-type="all" aria-pressed="' + (typeFilter === "all") + '">All types <span class="n">' + base.length + '</span></button>';
+      for (const [key, label] of TYPE_ORDER) {
+        if (!counts[key]) continue;
+        html += '<button class="pill" type="button" data-type="' + key + '" aria-pressed="' + (typeFilter === key) + '">' + label + ' <span class="n">' + counts[key] + '</span></button>';
+      }
+      el.innerHTML = html;
     }
 
     const qtyOf = it => { const n = Number(it.qty); return Number.isFinite(n) ? n : 1; };
@@ -597,14 +733,20 @@
       row.dataset.id = it.id;
       const linkLabel = costco ? "Costco ↗" : "Hy-Vee ↗";
       const dname = displayName(it);
-      const unit = it.unit_label ? it.unit_label : it.quantity;
+      const src = 'img/' + encodeURIComponent(it.id) + '.jpg';
       row.innerHTML =
-        '<label class="check"><input type="checkbox" data-check="' + esc(it.id) + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(dname) + '" />' +
-        '<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>' +
-        thumbHtml('img/' + encodeURIComponent(it.id) + '.jpg', 'thumb') +
+        '<div class="photo-wrap">' +
+          '<label class="check"><input type="checkbox" data-check="' + esc(it.id) + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(dname) + '" />' +
+          '<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>' +
+          '<button type="button" class="photo-btn" data-zoom="' + esc(it.id) + '" aria-label="Zoom photo of ' + esc(dname) + '">' +
+            '<img class="thumb" src="' + esc(src) + '" alt="" width="300" height="300" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.visibility=\'hidden\'" />' +
+          '</button>' +
+          '<span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg></span>' +
+        '</div>' +
         '<div class="info">' +
           '<div class="row1"><span class="name">' + esc(dname) + '</span><span class="price" data-price="' + esc(it.id) + '">' + money(it.line_total) + (costco ? "/wk" : "") + '</span></div>' +
           '<div class="meta"><span data-qtytext="' + esc(it.id) + '">' + esc(shortMeta(it, costco)) + '</span>' + (it.hyvee_url ? ' <a href="' + esc(it.hyvee_url) + '" target="_blank" rel="noopener">' + linkLabel + '</a>' : "") + '</div>' +
+          '<div class="meta unit-price" data-unitprice="' + esc(it.id) + '">' + money(it.unit_price) + (costco ? "/wk each" : " each") + '</div>' +
           ((recipeMap[it.id] && recipeMap[it.id].length) ? '<div class="item-recipes">' + recipeMap[it.id].map(r => '<button type="button" class="item-recipe-pill" data-meal="' + esc(r.meal) + '" data-open-recipe="' + esc(r.id) + '">' + esc(r.title) + '</button>').join("") + '</div>' : "") +
           '<div class="row2"><div class="stepper" role="group" aria-label="Quantity for ' + esc(it.name) + '">' +
             '<button type="button" data-qty-step="-1" data-id="' + esc(it.id) + '" aria-label="Decrease quantity"' + (q <= 0 ? " disabled" : "") + '>−</button>' +
@@ -650,7 +792,7 @@
           '<span class="section-sub" data-section-sub="' + esc(sec) + '"></span>';
         section.appendChild(sh);
         const card = document.createElement("div");
-        card.className = "card";
+        card.className = "card grid";
         for (const it of visible) { shownRef.n++; card.appendChild(itemRow(it, costco)); }
         section.appendChild(card);
         store.appendChild(section);
@@ -684,7 +826,7 @@
       if (co) listRoot.appendChild(co);
       if (!shownRef.n) {
         const labels = { selected: "No items selected yet.", weekly: "No weekly items.", one_time: "No one-time items yet." };
-        listRoot.innerHTML = '<div class="empty">' + (labels[filter] || "Nothing here.") + '</div>';
+        listRoot.innerHTML = '<div class="empty">' + (typeFilter !== "all" ? "No items of this type for this filter." : (labels[filter] || "Nothing here.")) + '</div>';
       }
       updateTotals();
     }
@@ -809,6 +951,60 @@
       document.querySelectorAll(".pill[data-filter]").forEach(x => x.setAttribute("aria-pressed", String(x === p)));
       render();
     });
+
+    document.getElementById("typeFilters").addEventListener("click", e => {
+      const p = e.target.closest(".pill[data-type]");
+      if (!p) return;
+      typeFilter = p.dataset.type;
+      render();
+    });
+
+    // ---- Photo zoom lightbox ----
+    const lb = document.getElementById("lb");
+    const lbImg = document.getElementById("lbImg");
+    const lbCap = document.getElementById("lbCap");
+    let lbIds = [];
+    let lbCur = 0;
+    function lbShow(i) {
+      if (!lbIds.length) return;
+      lbCur = (i + lbIds.length) % lbIds.length;
+      const it = items.find(x => x.id === lbIds[lbCur]);
+      if (!it) return;
+      const costco = isCostco(it);
+      lbImg.src = 'img/' + encodeURIComponent(it.id) + '.jpg';
+      lbImg.alt = displayName(it);
+      const recs = (recipeMap[it.id] || []).map(r => '<span class="item-recipe-pill" data-meal="' + esc(r.meal) + '">' + esc(r.title) + '</span>').join("");
+      lbCap.innerHTML = esc(displayName(it)) +
+        "<small>" + money(it.line_total) + (costco ? "/wk" : "") + " · " + money(it.unit_price) + (costco ? "/wk each" : " each") + " · " + esc(shortMeta(it, costco)) + (it.checked ? " · Selected" : " · Not selected") + " · " + (lbCur + 1) + " of " + lbIds.length + "</small>" +
+        (recs ? '<div class="lb-recipes">' + recs + '</div>' : "") +
+        (it.hyvee_url ? '<a href="' + esc(it.hyvee_url) + '" target="_blank" rel="noopener">' + (costco ? "Costco ↗" : "Hy-Vee ↗") + '</a>' : "");
+      lb.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function lbHide() { lb.classList.remove("open"); document.body.style.overflow = ""; }
+    listRoot.addEventListener("click", e => {
+      const z = e.target.closest("[data-zoom]");
+      if (!z) return;
+      lbIds = Array.from(listRoot.querySelectorAll(".item[data-id]")).map(el => el.dataset.id);
+      lbShow(lbIds.indexOf(z.dataset.zoom));
+    });
+    lb.querySelector(".close").addEventListener("click", lbHide);
+    lb.querySelector(".prev").addEventListener("click", e => { e.stopPropagation(); lbShow(lbCur - 1); });
+    lb.querySelector(".next").addEventListener("click", e => { e.stopPropagation(); lbShow(lbCur + 1); });
+    lb.addEventListener("click", e => { if (e.target === lb) lbHide(); });
+    document.addEventListener("keydown", e => {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") lbHide();
+      if (e.key === "ArrowLeft") lbShow(lbCur - 1);
+      if (e.key === "ArrowRight") lbShow(lbCur + 1);
+    });
+    let lbTx = null;
+    lb.addEventListener("touchstart", e => { lbTx = e.changedTouches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", e => {
+      if (lbTx === null) return;
+      const dx = e.changedTouches[0].clientX - lbTx; lbTx = null;
+      if (Math.abs(dx) > 50) lbShow(lbCur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
 
     async function loadList() {
       hadError = false;
