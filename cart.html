@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#e1251b" />
+  <meta name="robots" content="noindex" />
+  <title>Hy-Vee Cart Photos</title>
+  <style>
+    :root { --red: #e1251b; --ink: #111827; --muted: #6b7280; --line: #eceef1; --bg: #f6f7f9; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 14px 12px 40px; }
+    .back { display: inline-flex; align-items: center; gap: 6px; color: var(--red); text-decoration: none; font-weight: 600; font-size: 14px; padding: 6px 0; }
+    header.top { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 14px; }
+    h1 { font-size: 24px; line-height: 1.15; margin: 0; letter-spacing: -0.3px; }
+    .sub { color: var(--muted); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+    @media (min-width: 1000px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04); }
+    .photo { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; border: 0; padding: 10px; background: #fff; cursor: zoom-in; }
+    .photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .num { position: absolute; top: 8px; left: 8px; background: rgba(17, 24, 39, 0.72); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 7px; }
+    .qtybadge { position: absolute; top: 8px; right: 8px; background: #fff1f0; color: var(--red); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; border: 1px solid #ffd9d6; }
+    .body { padding: 8px 10px 11px; display: flex; flex-direction: column; gap: 6px; flex: 1; border-top: 1px solid var(--line); }
+    .name { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: auto; }
+    .qty { color: var(--muted); font-size: 12.5px; }
+    .price { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .link { font-size: 12.5px; color: var(--red); text-decoration: none; font-weight: 600; }
+    .totals { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 14px; }
+    .totals div { display: flex; justify-content: space-between; padding: 3px 0; }
+    .totals .grand { font-weight: 700; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 7px; }
+    .lb { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 50; padding: 16px; }
+    .lb.open { display: flex; }
+    .lb img { max-width: min(94vw, 720px); max-height: 74vh; object-fit: contain; background: #fff; border-radius: 14px; padding: 10px; }
+    .lb .cap { color: #fff; text-align: center; margin-top: 12px; font-size: 15px; line-height: 1.35; max-width: 90vw; }
+    .lb .cap small { display: block; color: #d1d5db; font-size: 13px; margin-top: 3px; }
+    .lb .close { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 12px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 24px; cursor: pointer; }
+    .lb .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 26px; cursor: pointer; }
+    .lb .prev { left: 8px; } .lb .next { right: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="./?token=cm-twins-2027-7f4b9a2e">‹ Back to grocery list</a>
+    <header class="top">
+      <h1>Hy-Vee Cart Photos</h1>
+      <div class="sub">29 products · 39 items · $109.17 est. total</div>
+    </header>
+    <main class="grid" id="grid"></main>
+    <section class="totals" aria-label="Cart totals">
+      <div><span>Subtotal</span><span>$103.27</span></div>
+      <div><span>Estimated tax</span><span>$5.90</span></div>
+      <div class="grand"><span>Estimated total</span><span>$109.17</span></div>
+    </section>
+  </div>
+
+  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Product photo">
+    <button class="close" type="button" aria-label="Close">×</button>
+    <button class="nav prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lbImg" alt="" />
+    <button class="nav next" type="button" aria-label="Next photo">›</button>
+    <div class="cap" id="lbCap"></div>
+  </div>
+
+  <script>
+    const items = [
+      { name: "BelGioioso Sliced Fresh Mozzarella, 8 oz", qty: 1, price: 3.99, img: "img/dairy-mozzarella-pearls.jpg", url: "https://www.hy-vee.com/aisles-online/p/44560/belgioioso-sliced-fresh-mozzarella" },
+      { name: "Soiree Grated Parmesan Cheese, 5 oz", qty: 1, price: 5.39, img: "img/dairy-grated-parmesan.jpg", url: "https://www.hy-vee.com/aisles-online/p/3047875/soiree-grated-parmesan-cheese" },
+      { name: "Mezzetta Mild Banana Pepper Rings, 16 oz", qty: 1, price: 5.99, img: "img/pantry-mezzetta-banana-peppers.jpg", url: "https://www.hy-vee.com/aisles-online/p/55545/mezzetta-mild-banana-pepper-rings-16-oz" },
+      { name: "Hy-Vee Rotini Pasta, 16 oz", qty: 1, price: 1.24, img: "img/pantry-rotini.jpg", url: "https://www.hy-vee.com/aisles-online/p/55914/hy-vee-rotini-pasta" },
+      { name: "Capital City Mixed Colored Peppers, 4 pk", qty: 1, price: 6.99, img: "img/veggie-mini-sweet-peppers.jpg", url: "https://www.hy-vee.com/aisles-online/p/4063692" },
+      { name: "Hy-Vee Heavy Whipping Cream, 16 oz", qty: 1, price: 2.96, img: "img/dairy-heavy-cream.jpg", url: "https://www.hy-vee.com/aisles-online/p/1813970/hy-vee-heavy-whipping-cream" },
+      { name: "Hy-Vee Oregano Leaves, 0.75 oz", qty: 1, price: 3.99, img: "img/pantry-oregano.jpg", url: "https://www.hy-vee.com/aisles-online/p/2918640/hy-vee-oregano-leaves" },
+      { name: "Pompeian Gourmet Red Wine Vinegar, 16 fl oz", qty: 1, price: 2.99, img: "img/pantry-red-wine-vinegar.jpg", url: "https://www.hy-vee.com/aisles-online/p/54340/pompeian-gourmet-red-wine-vinegar" },
+      { name: "Fresh Curly Parsley", qty: 1, price: 1.29, img: "img/produce-curly-parsley.jpg", url: "https://www.hy-vee.com/aisles-online/p/37370/fresh-curly-parsley" },
+      { name: "Green Onions (Scallions)", qty: 1, price: 1.28, img: "img/produce-green-onions.jpg", url: "https://www.hy-vee.com/aisles-online/p/8652/green-onions-scallions" },
+      { name: "Sunset ONE Sweet Tomato, 1 pt", qty: 1, price: 3.99, img: "img/produce-sunset-sweet-tomatoes.jpg", url: "https://www.hy-vee.com/aisles-online/p/983191/sunset-one-sweet-tomato" },
+      { name: "Lemons", qty: 2, price: 1.98, img: "img/produce-lemons.jpg", url: "https://www.hy-vee.com/aisles-online/search?search=fresh+lemons" },
+      { name: "Limes", qty: 2, price: 1.98, img: "img/produce-limes.jpg", url: "https://www.hy-vee.com/aisles-online/search?search=fresh+limes" },
+      { name: "Hy-Vee Chopped Spinach, 16 oz", qty: 1, price: 3.49, img: "img/frozen-spinach.jpg", url: "https://www.hy-vee.com/aisles-online/browse/frozen/frozen-fruits-and-vegetables/frozen-vegetables/frozen-leafy-greens/frozen-spinach" },
+      { name: "Hy-Vee Natural Mozzarella String Cheese, 12 oz", qty: 1, price: 4.79, img: "img/dairy-string-cheese.jpg", url: "https://www.hy-vee.com/aisles-online/p/3289001/hy-vee-string-cheese-whole-milk-mozzarella-low-moisture-12ct" },
+      { name: "Hy-Vee Flour Tortilla for Soft Tacos, 10 ct", qty: 1, price: 2.39, img: "img/pantry-tortillas.jpg", url: "https://www.hy-vee.com/aisles-online/p/3932140/hy-vee-flour-tortilla-good-for-soft-tacos-10ct" },
+      { name: "Hy-Vee Large Curd 4% Cottage Cheese, 24 oz", qty: 1, price: 3.99, img: "img/dairy-cottage-cheese.jpg", url: "https://www.hy-vee.com/aisles-online/search?search=Hy-Vee+Large+Curd+Cottage+Cheese+24+oz" },
+      { name: "Chobani Zero Sugar Vanilla Greek Yogurt, 32 oz", qty: 1, price: 6.49, img: "img/dairy-greek-yogurt.jpg", url: "https://www.hy-vee.com/aisles-online/search?search=Chobani+Zero+Sugar+Vanilla+Greek+Yogurt+32+oz" },
+      { name: "Hy-Vee Boneless Skinless Chicken Breasts with Rib Meat, 1.85 lbs ($4.99/lb)", qty: 1, price: 9.23, img: "img/meat-chicken.jpg", url: "https://www.hy-vee.com/aisles-online/p/31782/hy-vee-boneless-skinless-chicken-breasts-with-rib-meat" },
+      { name: "Mann's Stringless Sugar Snap Peas, 8 oz", qty: 1, price: 3.99, img: "img/veggie-snap-peas.jpg", url: "https://www.hy-vee.com/aisles-online/p/87143" },
+      { name: "Hy-Vee Sharp Cheddar Cheese, 8 oz chunk", qty: 1, price: 2.00, img: "img/dairy-block-cheese.jpg", url: "https://www.hy-vee.com/aisles-online/p/23867" },
+      { name: "Bud Celery", qty: 1, price: 1.48, img: "img/veggie-celery.jpg", url: "https://www.hy-vee.com/aisles-online/p/4237225/bud-celery" },
+      { name: "Sunset Mini-Cucumbers, 6 ct", qty: 1, price: 3.99, img: "img/veggie-mini-cucumbers.jpg", url: "https://www.hy-vee.com/aisles-online/p/20229" },
+      { name: "Cal Organic Rainbow Carrots, 32 oz", qty: 1, price: 3.99, img: "img/veggie-organic-rainbow-carrots.jpg", url: "https://www.hy-vee.com/aisles-online/p/611392/cal-organic-rainbow-carrots" },
+      { name: "Wheat Thins Original, 8.5 oz", qty: 1, price: 2.50, img: "img/crackers-wheat-thins.jpg", url: "https://www.hy-vee.com/aisles-online/p/3299176" },
+      { name: "Sourdough Artisan Bread, 23 oz", qty: 1, price: 4.99, img: "img/pantry-bread.jpg", url: "https://www.hy-vee.com/aisles-online/p/292682/sourdough-artisan-bread" },
+      { name: "Golden Sweet Potato, 1.50 lbs", qty: 2, price: 1.49, img: "img/produce-sweet-potatoes.jpg", url: "https://www.hy-vee.com/aisles-online/p/37466/golden-sweet-potato" },
+      { name: "Hass Avocados", qty: 2, price: 3.00, img: "img/produce-avocados.jpg", url: "https://www.hy-vee.com/aisles-online/p/37190/hass-avocados" },
+      { name: "Fresh Bananas, 2.80 lbs", qty: 7, price: 1.40, img: "img/produce-bananas.jpg", url: "https://www.hy-vee.com/aisles-online/p/37178/fresh-bananas" }
+    ];
+    const money = n => "$" + Number(n).toFixed(2);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const grid = document.getElementById("grid");
+    grid.innerHTML = items.map((it, i) =>
+      '<article class="card">' +
+        '<button class="photo" type="button" data-i="' + i + '" aria-label="Zoom photo of ' + esc(it.name) + '">' +
+          '<span class="num">' + (i + 1) + '</span>' +
+          (it.qty > 1 ? '<span class="qtybadge">×' + it.qty + '</span>' : '') +
+          '<img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async" width="300" height="300" />' +
+        '</button>' +
+        '<div class="body">' +
+          '<div class="name">' + esc(it.name) + '</div>' +
+          '<div class="meta"><span class="qty">Qty ' + it.qty + '</span><span class="price">' + money(it.price) + '</span></div>' +
+          (it.url ? '<a class="link" href="' + esc(it.url) + '" target="_blank" rel="noopener">Hy-Vee ↗</a>' : '') +
+        '</div>' +
+      '</article>').join("");
+
+    const lb = document.getElementById("lb"), lbImg = document.getElementById("lbImg"), lbCap = document.getElementById("lbCap");
+    let cur = 0;
+    function show(i) {
+      cur = (i + items.length) % items.length;
+      const it = items[cur];
+      lbImg.src = it.img; lbImg.alt = it.name;
+      lbCap.innerHTML = esc(it.name) + "<small>Qty " + it.qty + " · " + money(it.price) + " · " + (cur + 1) + " of " + items.length + "</small>";
+      lb.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function hide() { lb.classList.remove("open"); document.body.style.overflow = ""; }
+    grid.addEventListener("click", e => { const b = e.target.closest(".photo"); if (b) show(Number(b.dataset.i)); });
+    lb.querySelector(".close").addEventListener("click", hide);
+    lb.querySelector(".prev").addEventListener("click", e => { e.stopPropagation(); show(cur - 1); });
+    lb.querySelector(".next").addEventListener("click", e => { e.stopPropagation(); show(cur + 1); });
+    lb.addEventListener("click", e => { if (e.target === lb) hide(); });
+    document.addEventListener("keydown", e => {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") hide();
+      if (e.key === "ArrowLeft") show(cur - 1);
+      if (e.key === "ArrowRight") show(cur + 1);
+    });
+    let tx = null;
+    lb.addEventListener("touchstart", e => { tx = e.changedTouches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", e => {
+      if (tx === null) return;
+      const dx = e.changedTouches[0].clientX - tx; tx = null;
+      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  </script>
+</body>
+</html>
