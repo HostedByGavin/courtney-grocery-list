@@ -2,380 +2,234 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Courtney's Twin-Pregnancy Grocery Checklist — Hy-Vee &amp; Costco</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Courtney's Groceries" />
+  <meta name="theme-color" content="#f2f3f5" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:," />
+  <title>Courtney's Groceries</title>
   <style>
     :root {
-      --primary: #1e4d40;
-      --primary-light: #2d6a57;
-      --bg: #f5f7f6;
+      --bg: #f2f3f5;
       --card: #ffffff;
-      --border: #dfe7e3;
-      --text: #1f2937;
-      --muted: #5b6b64;
-      --accent-bg: #e8f2ee;
-      --costco-bg: #eff6ff;
-      --costco-text: #1e40af;
-      --warn-bg: #fffbeb;
-      --warn-border: #f59e0b;
-      --ok: #15803d;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: rgba(17, 24, 39, 0.07);
+      --green: #1f6b52;
+      --green-dark: #174f3d;
+      --green-soft: #e6f2ec;
+      --blue: #1d4ed8;
+      --blue-soft: #eaf0ff;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --radius: 18px;
+      --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 6px 20px rgba(17, 24, 39, 0.05);
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding-bottom: 48px;
+      line-height: 1.35;
+      padding-bottom: calc(150px + env(safe-area-inset-bottom));
     }
-    .hero {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-      color: #fff;
-      padding: 22px 16px 18px;
+    .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+
+    header.top { padding: calc(18px + env(safe-area-inset-top)) 0 10px; }
+    .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.6px; }
+    .sync {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12.5px; font-weight: 600; color: var(--muted);
+      background: rgba(255,255,255,0.8); border: 1px solid var(--line);
+      padding: 6px 10px; border-radius: 999px; white-space: nowrap;
     }
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 0 14px;
+    .sync .dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
+    .sync.saving .dot { background: #d97706; }
+    .sync.error .dot { background: #dc2626; }
+    .sync.error { color: #b91c1c; cursor: pointer; }
+
+    .filters {
+      position: sticky; top: 0; z-index: 15;
+      background: rgba(242, 243, 245, 0.86);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      backdrop-filter: saturate(180%) blur(18px);
+      padding: 8px 0 10px;
     }
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: 1.42rem;
-      line-height: 1.25;
+    .pill-scroll {
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+      padding: 2px 16px; max-width: 640px; margin: 0 auto; justify-content: flex-start;
     }
-    .hero p {
-      margin: 0;
-      font-size: 0.9rem;
-      opacity: 0.92;
+    .pill-scroll::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--line); background: #fff; color: var(--text);
+      font: inherit; font-size: 14.5px; font-weight: 600;
+      min-height: 38px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 1px 2px rgba(17,24,39,0.04);
+      transition: background .15s, color .15s;
     }
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
+    .pill .n { font-size: 12.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .pill[aria-pressed="true"] { background: var(--text); color: #fff; border-color: var(--text); }
+    .pill[aria-pressed="true"] .n { color: rgba(255,255,255,0.75); }
+    @media (max-width: 430px) {
+      .pill-scroll { gap: 6px; padding: 2px 12px; }
+      .pill { font-size: 13.5px; padding: 0 11px; gap: 4px; }
     }
-    .store-pill {
-      display: inline-block;
-      background: rgba(255,255,255,0.16);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
+
+    .section { margin: 14px 0 18px; }
+    .section-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 0 6px 8px; gap: 10px;
     }
-    .sticky-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-      padding: 12px 0;
-    }
-    .stats-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .stat-group {
-      display: flex;
-      gap: 16px;
-      align-items: baseline;
-      flex-wrap: wrap;
-    }
-    .stat-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--muted);
-      font-weight: 700;
-      display: block;
-    }
-    .stat-value {
-      font-size: 1.22rem;
-      font-weight: 800;
-      color: var(--primary);
-      font-variant-numeric: tabular-nums;
-    }
-    .stat-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .breakdown-line {
-      margin-top: 6px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .progress-wrap {
-      margin-top: 7px;
-      height: 7px;
-      background: #e5ece9;
-      border-radius: 999px;
+    .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    .section-title.costco { color: var(--blue); }
+    .section-sub { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .card {
+      background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
       overflow: hidden;
     }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--primary-light);
-      transition: width 0.2s ease, background 0.2s ease;
+
+    .item { display: flex; gap: 12px; padding: 14px 14px 14px 10px; position: relative; }
+    .item + .item::before {
+      content: ""; position: absolute; top: 0; left: 60px; right: 0; height: 1px; background: var(--line);
     }
-    .progress-fill.over { background: #dc2626; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 9px;
+    .check {
+      flex: 0 0 auto; width: 44px; height: 44px; margin-top: -4px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%;
     }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    button {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--primary);
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 6px 12px;
-      border-radius: 8px;
-      cursor: pointer;
+    .check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .check .box {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 2px solid #c9ced6; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s, border-color .15s, transform .1s;
     }
-    button:hover { background: var(--accent-bg); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status-badge {
-      font-size: 0.8rem;
-      color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .check:active .box { transform: scale(0.92); }
+    .check .box svg { width: 15px; height: 15px; opacity: 0; transition: opacity .12s; }
+    .check input:checked + .box { background: var(--green); border-color: var(--green); }
+    .check input:checked + .box svg { opacity: 1; }
+    .check input:focus-visible + .box { outline: 3px solid rgba(31,107,82,0.35); outline-offset: 2px; }
+
+    .info { flex: 1; min-width: 0; }
+    .row1 { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .name { font-size: 16px; font-weight: 600; letter-spacing: -0.1px; cursor: pointer; padding-top: 2px; }
+    .price { font-size: 16px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 2px; }
+    .item:not(.on) .name, .item:not(.on) .price { color: #4b5563; }
+    .meta { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+    .meta a { color: var(--green); text-decoration: none; font-weight: 600; margin-left: 6px; }
+
+    .row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .seg {
+      display: inline-flex; background: #eef0f3; border-radius: 10px; padding: 3px; gap: 2px;
     }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--ok);
-      display: inline-block;
+    .seg button {
+      border: 0; background: transparent; color: #4b5563; font: inherit;
+      font-size: 13.5px; font-weight: 600; min-height: 32px; padding: 0 13px; border-radius: 8px; cursor: pointer;
+      transition: background .15s, color .15s, box-shadow .15s;
     }
-    .status-dot.saving { background: #d97706; }
-    .status-dot.error { background: #dc2626; }
-    .instructions {
-      background: var(--warn-bg);
-      border: 1px solid #fde68a;
-      border-left: 4px solid var(--warn-border);
-      border-radius: 8px;
-      padding: 10px 13px;
-      margin: 14px 0;
-      font-size: 0.86rem;
-      color: #78350f;
+    .seg button[aria-pressed="true"] { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(17,24,39,0.14); }
+    .seg button[data-freq="one_time"][aria-pressed="true"] { color: var(--amber); }
+    .tag { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+    .empty { text-align: center; color: var(--muted); padding: 40px 16px; font-size: 15px; }
+    .error-box { background: #fef2f2; color: #991b1b; border-radius: 14px; padding: 16px; margin: 16px 0; font-size: 15px; }
+    .skeleton { height: 84px; border-radius: var(--radius); background: linear-gradient(90deg,#e9ebee,#f4f5f7,#e9ebee); background-size: 200% 100%; animation: sh 1.2s infinite; margin: 12px 0; }
+    @keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+    details.more { margin: 22px 0 10px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 16px; }
+    details.more summary { list-style: none; cursor: pointer; min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 15px; }
+    details.more summary::-webkit-details-marker { display: none; }
+    details.more summary::after { content: "›"; color: #9ca3af; font-size: 22px; transition: transform .15s; }
+    details.more[open] summary::after { transform: rotate(90deg); }
+    details.more ul { margin: 0 0 12px; padding-left: 18px; font-size: 14px; color: #374151; }
+    details.more li { margin-bottom: 6px; }
+
+    .buybar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      padding: 0 12px calc(10px + env(safe-area-inset-bottom));
+      pointer-events: none;
     }
-    .pickup-box {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-left: 4px solid #16a34a;
-      border-radius: 8px;
-      padding: 10px 13px;
-      margin: 0 0 14px;
-      font-size: 0.84rem;
-      color: #14532d;
+    .buybar-inner {
+      pointer-events: auto;
+      max-width: 616px; margin: 0 auto;
+      background: rgba(255,255,255,0.92);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border: 1px solid rgba(17,24,39,0.06);
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(17,24,39,0.14), 0 2px 6px rgba(17,24,39,0.06);
+      padding: 12px 12px 12px 18px;
+      display: flex; align-items: center; gap: 12px;
     }
-    .section-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 14px;
-      overflow: hidden;
+    .totals { flex: 1; min-width: 0; }
+    .t-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+    .t-amount { font-size: 28px; font-weight: 800; letter-spacing: -0.8px; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .t-sub2 { font-size: 11.5px; opacity: 0.9; }
+    .t-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; white-space: normal; }
+    .buy {
+      flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 52px; padding: 0 22px; border-radius: 16px;
+      background: var(--green); color: #fff; text-decoration: none;
+      font-size: 17px; font-weight: 700; letter-spacing: -0.2px;
+      box-shadow: 0 6px 16px rgba(31,107,82,0.30);
+      transition: transform .1s, background .15s;
     }
-    .section-header {
-      background: var(--accent-bg);
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      color: var(--primary);
-      font-size: 0.94rem;
-      gap: 8px;
-    }
-    .section-header.costco {
-      background: var(--costco-bg);
-      color: var(--costco-text);
-    }
-    .section-sub {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-    .item-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 12px 14px;
-      border-top: 1px solid #eef2f0;
-      transition: background 0.15s ease;
-    }
-    .item-row.checked { background: #f6fbf8; }
-    .item-checkbox {
-      width: 22px;
-      height: 22px;
-      margin-top: 2px;
-      accent-color: var(--primary);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .item-main { flex: 1; min-width: 0; }
-    .item-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-    }
-    .item-name {
-      font-weight: 650;
-      font-size: 0.95rem;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .item-price {
-      font-weight: 700;
-      font-size: 0.94rem;
-      color: var(--primary);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-    .item-meta {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .nutrient-tag {
-      display: inline-block;
-      margin-top: 5px;
-      background: #edf5f1;
-      color: #1c4a3d;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    .hyvee-link {
-      font-size: 0.76rem;
-      color: var(--primary-light);
-      text-decoration: none;
-      margin-left: 8px;
-    }
-    .hyvee-link:hover { text-decoration: underline; }
-    details {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-top: 16px;
-    }
-    summary {
-      font-weight: 700;
-      color: var(--primary);
-      cursor: pointer;
-      font-size: 0.94rem;
-    }
-    .meal-list {
-      margin: 10px 0 0;
-      padding-left: 18px;
-      font-size: 0.85rem;
-    }
-    .meal-list li { margin-bottom: 6px; }
-    .footer {
-      margin-top: 18px;
-      font-size: 0.77rem;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.5;
-    }
-    .error-box {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-      padding: 14px;
-      border-radius: 10px;
-      margin: 18px 0;
+    .buy:active { transform: scale(0.97); background: var(--green-dark); }
+    @media (max-width: 360px) {
+      .t-amount { font-size: 24px; }
+      .buy { padding: 0 16px; }
     }
   </style>
 </head>
 <body>
-  <div class="hero">
-    <div class="container">
-      <h1>Courtney's Twin-Pregnancy Grocery Checklist</h1>
-      <p>Check the items you want to keep for the weekly pregnancy grocery list (~$75/week budget, pregnancy food only). Every check saves automatically so Gavin can see your choices.</p>
-      <div class="pill-row">
-        <span class="store-pill">Hy-Vee KC #3 &bull; 5330 NW 64th St (16 items &bull; $0 std pickup)</span>
-        <span class="store-pill">Costco Bulk &bull; Separate Trip (Eggs, 91% Beef, 2% Milk)</span>
-      </div>
+  <header class="top">
+    <div class="wrap title-row">
+      <h1>Courtney's Groceries</h1>
+      <span class="sync" id="sync" role="status"><span class="dot"></span><span id="syncText">Loading…</span></span>
     </div>
-  </div>
+  </header>
 
-  <div class="sticky-bar">
-    <div class="container">
-      <div class="stats-row">
-        <div class="stat-group">
-          <div>
-            <span class="stat-label">Kept Weekly Share</span>
-            <span class="stat-value" id="keptTotal">$0.00</span>
-            <span class="stat-sub" id="keptCount">(0 of 19 checked)</span>
-          </div>
-          <div>
-            <span class="stat-label">Weekly Target</span>
-            <span class="stat-value" style="font-size:1.05rem;color:#4b5563;">~$75.00</span>
-            <span class="stat-sub" id="fullTotal">Full list: $75.46/wk</span>
-          </div>
-        </div>
-        <div class="status-badge" id="saveStatus">
-          <span class="status-dot" id="statusDot"></span>
-          <span id="statusText">Loading list…</span>
-        </div>
-      </div>
-      <div class="breakdown-line" id="storeBreakdown"></div>
-      <div class="progress-wrap">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-      <div class="toolbar">
-        <div class="btn-row">
-          <button id="btnCheckAll" type="button">Check All</button>
-          <button id="btnUncheckAll" type="button">Uncheck All</button>
-          <button id="btnRefresh" type="button">Refresh</button>
-        </div>
-        <span style="font-size:0.76rem;color:var(--muted);">General Hy-Vee online &amp; Costco bulk estimates (Dec 18, 2026) &bull; Before tax</span>
-      </div>
+  <nav class="filters" aria-label="Filter items">
+    <div class="pill-scroll" id="filters">
+      <button class="pill" type="button" data-filter="all" aria-pressed="true">All <span class="n" data-count="all"></span></button>
+      <button class="pill" type="button" data-filter="selected" aria-pressed="false">Selected <span class="n" data-count="selected"></span></button>
+      <button class="pill" type="button" data-filter="weekly" aria-pressed="false">Weekly <span class="n" data-count="weekly"></span></button>
+      <button class="pill" type="button" data-filter="one_time" aria-pressed="false">One-Time <span class="n" data-count="one_time"></span></button>
     </div>
-  </div>
+  </nav>
 
-  <div class="container">
-    <div class="instructions">
-      <strong>How to use:</strong> Tap the checkbox next to each item you want to keep. Your choices save immediately—no login needed, and no order is placed automatically. Want any other swaps? Just text Gavin/your assistant!
-    </div>
+  <main class="wrap">
+    <div id="listRoot"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
 
-    <div class="pickup-box">
-      <strong>Hy-Vee Drive-Up Pickup Fee:</strong> Standard curbside pickup (ready in as little as 2 hours) is <strong>$0.00 (free, no minimum order)</strong> per Hy-Vee's published FAQ. Express 30-min "Get it faster" pickup is <strong>$9.95</strong> (free with Hy-Vee PERKS Plus, $8.25/mo on orders $29.99+). <strong>Costco items</strong> (eggs, ground beef, milk) are bought separately in bulk and shown at their weekly pro-rated share.
-    </div>
-
-    <div id="listRoot"></div>
-
-    <details>
-      <summary>Quick Nutrition &amp; Sample Meal Notes (Twin Pregnancy)</summary>
-      <ul class="meal-list">
-        <li><strong>Twin-pregnancy priorities:</strong> Protein, iron (+ Vitamin C from mandarins/fresh strawberries to boost absorption), folate, calcium, choline (eggs!), DHA (wild canned pink salmon), fiber, and 8–12+ cups/day of fluids. Confirm exact targets and any supplements with Saint Luke's Hospital Plaza OB-GYN Clinic.</li>
-        <li><strong>Easy breakfasts:</strong> Spinach &amp; Costco egg scramble on fresh sourdough toast; peanut butter banana oatmeal with Costco 2% milk &amp; walnuts; Chobani plain Greek yogurt parfait with fresh whole strawberries &amp; walnuts.</li>
-        <li><strong>Easy lunches:</strong> Wild pink salmon salad on fresh sourdough toast + mandarins; chicken, black bean &amp; avocado bowl; cottage cheese &amp; avocado on sourdough toast + hard-boiled eggs.</li>
-        <li><strong>Easy dinners:</strong> Baked chicken breast + roasted broccoli + sweet potato; Costco 91% lean ground beef &amp; black bean skillet with spinach; quick salmon patties with broccoli.</li>
-        <li><strong>Foods to avoid:</strong> Alcohol, high-mercury fish (shark, swordfish, king mackerel, tilefish, bigeye tuna), raw/undercooked meat/seafood/eggs, unpasteurized dairy/juices, and unheated deli meats/hot dogs.</li>
+    <details class="more">
+      <summary>Meal &amp; nutrition notes</summary>
+      <ul>
+        <li><strong>Priorities:</strong> Protein, iron (+ vitamin C), folate, calcium, choline (eggs), DHA (salmon), fiber, fluids.</li>
+        <li><strong>Breakfasts:</strong> Egg &amp; spinach scramble on sourdough; yogurt parfait with strawberries; PB banana oatmeal.</li>
+        <li><strong>Lunches:</strong> Salmon salad on sourdough; chicken, black bean &amp; avocado bowl.</li>
+        <li><strong>Dinners:</strong> Baked chicken, broccoli &amp; sweet potato; beef &amp; black bean skillet.</li>
+        <li><strong>Avoid:</strong> Alcohol, high-mercury fish, raw/undercooked meat, seafood or eggs, unpasteurized dairy.</li>
+        <li>Hy-Vee standard pickup is free. Costco items are bulk buys shown at their weekly share.</li>
       </ul>
     </details>
+  </main>
 
-    <div class="footer">
-      Hy-Vee prices are general Hy-Vee Aisles Online catalog prices as of Dec 18, 2026 (store-specific NW 64th St pricing and weekly sales may vary; cottage cheese is $3.48 w/ PERKS). Costco items show weekly pro-rated shares from verified Costco Same-Day (eggs) and multi-warehouse averages (91% ground beef, 2% milk); upfront bulk pack total is ~$42.38 and lasts 1.3–5 weeks.
+  <div class="buybar">
+    <div class="buybar-inner">
+      <div class="totals">
+        <div class="t-label">Hy-Vee est. total</div>
+        <div class="t-amount" id="hvTotal">—</div>
+        <div class="t-sub" id="totalBreak">Loading…</div>
+        <div class="t-sub t-sub2" id="totalSub"></div>
+      </div>
+      <a class="buy" id="buyNow" href="https://www.hy-vee.com/aisles-online/checkout/cart" target="_blank" rel="noopener">Buy Now</a>
     </div>
   </div>
 
@@ -383,218 +237,244 @@
     const SUPABASE_URL = "https://ydgdlcmobwtwpngyrknu.supabase.co";
     const SUPABASE_KEY = "sb_publishable_QY4ms6oPY6bpxWOun7ggjg_81oZOKCa";
     const DEFAULT_TOKEN = "cm-twins-2027-7f4b9a2e";
-    const BUDGET = 75.0;
-
     const params = new URLSearchParams(window.location.search);
     const LIST_TOKEN = params.get("token") || DEFAULT_TOKEN;
 
     let items = [];
+    let filter = "all";
     let pendingSaves = 0;
+    let hadError = false;
 
     const listRoot = document.getElementById("listRoot");
-    const keptTotalEl = document.getElementById("keptTotal");
-    const keptCountEl = document.getElementById("keptCount");
-    const fullTotalEl = document.getElementById("fullTotal");
-    const storeBreakdownEl = document.getElementById("storeBreakdown");
-    const progressFill = document.getElementById("progressFill");
-    const statusDot = document.getElementById("statusDot");
-    const statusText = document.getElementById("statusText");
-    const btnCheckAll = document.getElementById("btnCheckAll");
-    const btnUncheckAll = document.getElementById("btnUncheckAll");
-    const btnRefresh = document.getElementById("btnRefresh");
+    const syncEl = document.getElementById("sync");
+    const syncText = document.getElementById("syncText");
+    const hvTotalEl = document.getElementById("hvTotal");
+    const totalSubEl = document.getElementById("totalSub");
+    const totalBreakEl = document.getElementById("totalBreak");
+    // Hy-Vee NW 64th St cart, Dec 19 2026: $4.25 est. tax & deposits on a $74.24 subtotal.
+    const HV_TAX_RATE = 4.25 / 74.24;
 
-    function isCostco(it) {
-      return it.section.toLowerCase().includes("costco");
-    }
+    const money = n => "$" + Number(n || 0).toFixed(2);
+    const isCostco = it => /costco/i.test(it.section || "");
+    const freqOf = it => (it.frequency === "one_time" ? "one_time" : "weekly");
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
     function setStatus(state, text) {
-      statusDot.className = "status-dot" + (state === "saving" ? " saving" : state === "error" ? " error" : "");
-      statusText.textContent = text;
+      syncEl.className = "sync" + (state === "saving" ? " saving" : state === "error" ? " error" : "");
+      syncText.textContent = text;
+    }
+    function savedNow() {
+      const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      setStatus("ok", "Saved " + t);
     }
 
     async function callRpc(fnName, body) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fnName, {
         method: "POST",
         headers: {
           "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Authorization": "Bearer " + SUPABASE_KEY,
           "Content-Type": "application/json"
         },
         body: JSON.stringify(body)
       });
-      if (!res.ok) {
-        const msg = await res.text();
-        throw new Error(`HTTP ${res.status}: ${msg}`);
-      }
+      if (!res.ok) throw new Error("HTTP " + res.status + ": " + (await res.text()));
       return res.json();
     }
 
-    function updateSummary() {
-      const fullSum = items.reduce((acc, it) => acc + Number(it.line_total), 0);
-      const keptItems = items.filter(it => it.checked);
-      const keptSum = keptItems.reduce((acc, it) => acc + Number(it.line_total), 0);
+    function matches(it) {
+      if (filter === "selected") return !!it.checked;
+      if (filter === "weekly") return freqOf(it) === "weekly";
+      if (filter === "one_time") return freqOf(it) === "one_time";
+      return true;
+    }
 
-      const hvFull = items.filter(i => !isCostco(i)).reduce((a, i) => a + Number(i.line_total), 0);
-      const hvKept = keptItems.filter(i => !isCostco(i)).reduce((a, i) => a + Number(i.line_total), 0);
-      const coFull = items.filter(i => isCostco(i)).reduce((a, i) => a + Number(i.line_total), 0);
-      const coKept = keptItems.filter(i => isCostco(i)).reduce((a, i) => a + Number(i.line_total), 0);
+    function updateCounts() {
+      const c = {
+        all: items.length,
+        selected: items.filter(i => i.checked).length,
+        weekly: items.filter(i => freqOf(i) === "weekly").length,
+        one_time: items.filter(i => freqOf(i) === "one_time").length
+      };
+      for (const k of Object.keys(c)) {
+        const el = document.querySelector('[data-count="' + k + '"]');
+        if (el) el.textContent = c[k];
+      }
+    }
 
-      keptTotalEl.textContent = `$${keptSum.toFixed(2)}`;
-      keptCountEl.textContent = `(${keptItems.length} of ${items.length} checked)`;
-      fullTotalEl.textContent = `Full list: $${fullSum.toFixed(2)}/wk`;
-      storeBreakdownEl.textContent =
-        `Kept → Hy-Vee: $${hvKept.toFixed(2)} + $0.00 std pickup | Costco share: $${coKept.toFixed(2)}/wk  •  Full → Hy-Vee: $${hvFull.toFixed(2)} + Costco: $${coFull.toFixed(2)}/wk`;
-
-      const pct = Math.min(100, (keptSum / BUDGET) * 100);
-      progressFill.style.width = `${pct}%`;
-      progressFill.classList.toggle("over", keptSum > BUDGET + 0.01);
+    function updateTotals() {
+      const kept = items.filter(i => i.checked);
+      const hv = kept.filter(i => !isCostco(i));
+      const co = kept.filter(i => isCostco(i));
+      const hvSum = hv.reduce((a, i) => a + Number(i.line_total), 0);
+      const coSum = co.reduce((a, i) => a + Number(i.line_total), 0);
+      const hvWeekly = hv.filter(i => freqOf(i) === "weekly").length;
+      const hvOne = hv.length - hvWeekly;
+      const hvCents = Math.round(hvSum * 100);
+      const taxCents = Math.round(hvCents * HV_TAX_RATE);
+      hvTotalEl.textContent = items.length ? money((hvCents + taxCents) / 100) : "—";
+      totalBreakEl.textContent = items.length ? money(hvCents / 100) + " subtotal + " + money(taxCents / 100) + " est. tax" : "Loading…";
+      const parts = [hv.length + " Hy-Vee item" + (hv.length === 1 ? "" : "s")];
+      if (hvOne) parts.push(hvWeekly + " weekly · " + hvOne + " one-time");
+      if (co.length) parts.push("Costco " + money(coSum) + "/wk (" + co.length + ")");
+      totalSubEl.textContent = items.length ? parts.join(" · ") : "";
 
       const sections = {};
       for (const it of items) {
-        if (!sections[it.section]) sections[it.section] = { kept: 0, full: 0 };
-        sections[it.section].full += Number(it.line_total);
-        if (it.checked) sections[it.section].kept += Number(it.line_total);
+        if (!sections[it.section]) sections[it.section] = { kept: 0, n: 0 };
+        if (it.checked) { sections[it.section].kept += Number(it.line_total); sections[it.section].n++; }
       }
-      for (const [sec, totals] of Object.entries(sections)) {
-        const el = document.querySelector(`[data-section-sub="${CSS.escape(sec)}"]`);
-        if (el) {
-          el.textContent = `Kept: $${totals.kept.toFixed(2)} / $${totals.full.toFixed(2)}`;
-        }
+      for (const [sec, t] of Object.entries(sections)) {
+        const el = document.querySelector('[data-section-sub="' + CSS.escape(sec) + '"]');
+        if (el) el.textContent = t.n + " selected · " + money(t.kept) + (sec.toLowerCase().includes("costco") ? "/wk" : "");
       }
+      updateCounts();
     }
 
     function render() {
       if (!items.length) {
-        listRoot.innerHTML = `<div class="error-box">No grocery list found for this link. Please check that you have the full URL from Gavin.</div>`;
+        listRoot.innerHTML = '<div class="error-box">No grocery list found for this link. Please use the full link Gavin sent.</div>';
+        updateTotals();
         return;
       }
       const order = [];
       const grouped = {};
       for (const it of items) {
-        if (!grouped[it.section]) {
-          grouped[it.section] = [];
-          order.push(it.section);
-        }
+        if (!grouped[it.section]) { grouped[it.section] = []; order.push(it.section); }
         grouped[it.section].push(it);
       }
-
       listRoot.innerHTML = "";
+      let shown = 0;
       for (const sec of order) {
+        const visible = grouped[sec].filter(matches);
+        if (!visible.length) continue;
+        const costco = /costco/i.test(sec);
+        const section = document.createElement("section");
+        section.className = "section";
+        const head = document.createElement("div");
+        head.className = "section-head";
+        head.innerHTML = '<span class="section-title' + (costco ? " costco" : "") + '">' + esc(costco ? "Costco · Bulk" : sec) + '</span>' +
+          '<span class="section-sub" data-section-sub="' + esc(sec) + '"></span>';
+        section.appendChild(head);
         const card = document.createElement("div");
-        card.className = "section-card";
-
-        const costcoSec = sec.toLowerCase().includes("costco");
-        const header = document.createElement("div");
-        header.className = "section-header" + (costcoSec ? " costco" : "");
-        header.innerHTML = `<span>${sec}</span><span class="section-sub" data-section-sub="${sec}"></span>`;
-        card.appendChild(header);
-
-        for (const it of grouped[sec]) {
+        card.className = "card";
+        for (const it of visible) {
+          shown++;
+          const f = freqOf(it);
           const row = document.createElement("div");
-          row.className = "item-row" + (it.checked ? " checked" : "");
+          row.className = "item" + (it.checked ? " on" : "");
           row.dataset.id = it.id;
-
-          const cb = document.createElement("input");
-          cb.type = "checkbox";
-          cb.className = "item-checkbox";
-          cb.id = `cb-${it.id}`;
-          cb.checked = !!it.checked;
-          cb.addEventListener("change", () => toggleItem(it.id, cb.checked, row));
-
-          const linkLabel = isCostco(it) ? "View on Costco ↗" : "View on Hy-Vee ↗";
-          const priceSuffix = isCostco(it) ? "/wk" : "";
-
-          const main = document.createElement("div");
-          main.className = "item-main";
-          main.innerHTML = `
-            <div class="item-title-row">
-              <label class="item-name" for="cb-${it.id}">${it.name}</label>
-              <span class="item-price">$${Number(it.line_total).toFixed(2)}${priceSuffix}</span>
-            </div>
-            <div class="item-meta">
-              ${it.quantity}
-              ${it.hyvee_url ? `<a class="hyvee-link" href="${it.hyvee_url}" target="_blank" rel="noopener">${linkLabel}</a>` : ""}
-            </div>
-            <span class="nutrient-tag">${it.nutrients}</span>
-          `;
-
-          row.appendChild(cb);
-          row.appendChild(main);
+          const linkLabel = costco ? "Costco ↗" : "Hy-Vee ↗";
+          row.innerHTML =
+            '<label class="check"><input type="checkbox" data-check="' + esc(it.id) + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(it.name) + '" />' +
+            '<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>' +
+            '<div class="info">' +
+              '<div class="row1"><span class="name">' + esc(it.name) + '</span><span class="price">' + money(it.line_total) + (costco ? "/wk" : "") + '</span></div>' +
+              '<div class="meta">' + esc(it.quantity) + (it.hyvee_url ? ' <a href="' + esc(it.hyvee_url) + '" target="_blank" rel="noopener">' + linkLabel + '</a>' : "") + '</div>' +
+              '<div class="row2"><div class="seg" role="group" aria-label="Weekly or one-time">' +
+                '<button type="button" data-freq="weekly" data-id="' + esc(it.id) + '" aria-pressed="' + (f === "weekly") + '">Weekly</button>' +
+                '<button type="button" data-freq="one_time" data-id="' + esc(it.id) + '" aria-pressed="' + (f === "one_time") + '">One-Time</button>' +
+              '</div></div>' +
+            '</div>';
           card.appendChild(row);
         }
-        listRoot.appendChild(card);
+        section.appendChild(card);
+        listRoot.appendChild(section);
       }
-      updateSummary();
+      if (!shown) {
+        const labels = { selected: "No items selected yet.", weekly: "No weekly items.", one_time: "No one-time items yet." };
+        listRoot.innerHTML = '<div class="empty">' + (labels[filter] || "Nothing here.") + '</div>';
+      }
+      updateTotals();
     }
 
-    async function toggleItem(id, checked, rowEl) {
-      const target = items.find(i => i.id === id);
-      if (!target) return;
-      target.checked = checked;
-      rowEl.classList.toggle("checked", checked);
-      updateSummary();
+    listRoot.addEventListener("change", e => {
+      const cb = e.target.closest("input[data-check]");
+      if (cb) toggleChecked(cb.dataset.check, cb.checked);
+    });
+    listRoot.addEventListener("click", e => {
+      const b = e.target.closest(".seg button[data-freq]");
+      if (b) { setFrequency(b.dataset.id, b.dataset.freq); return; }
+      const nm = e.target.closest(".name");
+      if (nm) {
+        const cb = nm.closest(".item").querySelector("input[data-check]");
+        cb.checked = !cb.checked;
+        toggleChecked(cb.dataset.check, cb.checked);
+      }
+    });
 
+    async function toggleChecked(id, checked) {
+      const it = items.find(i => i.id === id);
+      if (!it) return;
+      const prev = !!it.checked;
+      it.checked = checked;
+      if (filter === "selected") render();
+      else {
+        const row = listRoot.querySelector('.item[data-id="' + CSS.escape(id) + '"]');
+        if (row) { row.classList.toggle("on", checked); const cb = row.querySelector("input[data-check]"); if (cb) cb.checked = checked; }
+        updateTotals();
+      }
       pendingSaves++;
       setStatus("saving", "Saving…");
       try {
-        await callRpc("set_courtney_grocery_item", {
-          p_token: LIST_TOKEN,
-          p_item_id: id,
-          p_checked: checked
-        });
+        await callRpc("set_courtney_grocery_item", { p_token: LIST_TOKEN, p_item_id: id, p_checked: checked });
         pendingSaves = Math.max(0, pendingSaves - 1);
-        if (pendingSaves === 0) {
-          const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-          setStatus("ok", `All changes saved (${now})`);
-        }
+        if (pendingSaves === 0 && !hadError) savedNow();
       } catch (err) {
         pendingSaves = Math.max(0, pendingSaves - 1);
+        hadError = true;
+        it.checked = prev;
         console.error(err);
-        setStatus("error", "Save failed — tap Refresh and try again");
+        setStatus("error", "Not saved · tap to retry");
+        render();
       }
     }
 
-    async function setAll(checked) {
-      btnCheckAll.disabled = true;
-      btnUncheckAll.disabled = true;
-      setStatus("saving", "Saving all items…");
+    async function setFrequency(id, freq) {
+      const it = items.find(i => i.id === id);
+      if (!it || freqOf(it) === freq) return;
+      const prev = freqOf(it);
+      it.frequency = freq;
+      render();
+      pendingSaves++;
+      setStatus("saving", "Saving…");
       try {
-        await Promise.all(items.map(it => {
-          it.checked = checked;
-          return callRpc("set_courtney_grocery_item", {
-            p_token: LIST_TOKEN,
-            p_item_id: it.id,
-            p_checked: checked
-          });
-        }));
-        render();
-        const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-        setStatus("ok", `All changes saved (${now})`);
+        await callRpc("set_courtney_grocery_frequency", { p_token: LIST_TOKEN, p_item_id: id, p_frequency: freq });
+        pendingSaves = Math.max(0, pendingSaves - 1);
+        if (pendingSaves === 0 && !hadError) savedNow();
       } catch (err) {
+        pendingSaves = Math.max(0, pendingSaves - 1);
+        hadError = true;
+        it.frequency = prev;
         console.error(err);
-        setStatus("error", "Save failed — tap Refresh");
-      } finally {
-        btnCheckAll.disabled = false;
-        btnUncheckAll.disabled = false;
+        setStatus("error", "Not saved · tap to retry");
+        render();
       }
     }
+
+    document.getElementById("filters").addEventListener("click", e => {
+      const p = e.target.closest(".pill[data-filter]");
+      if (!p) return;
+      filter = p.dataset.filter;
+      document.querySelectorAll(".pill[data-filter]").forEach(x => x.setAttribute("aria-pressed", String(x === p)));
+      render();
+    });
 
     async function loadList() {
-      setStatus("saving", "Loading list…");
+      hadError = false;
+      setStatus("saving", "Loading…");
       try {
         items = await callRpc("get_courtney_grocery_list", { p_token: LIST_TOKEN });
         render();
-        setStatus("ok", "Synced — ready to check");
+        setStatus("ok", "Synced");
       } catch (err) {
         console.error(err);
-        listRoot.innerHTML = `<div class="error-box">Could not load the grocery list right now. Please refresh the page.</div>`;
-        setStatus("error", "Load failed");
+        listRoot.innerHTML = '<div class="error-box">Couldn\'t load the list. Tap here to try again.</div>';
+        setStatus("error", "Load failed · tap to retry");
       }
     }
-
-    btnCheckAll.addEventListener("click", () => setAll(true));
-    btnUncheckAll.addEventListener("click", () => setAll(false));
-    btnRefresh.addEventListener("click", loadList);
+    syncEl.addEventListener("click", () => { if (syncEl.classList.contains("error")) loadList(); });
+    listRoot.addEventListener("click", e => { if (e.target.closest(".error-box")) loadList(); });
 
     loadList();
   </script>
