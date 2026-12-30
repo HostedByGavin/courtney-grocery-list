@@ -411,6 +411,18 @@
     .lb .close { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 12px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.16); color: #fff; font-size: 24px; cursor: pointer; }
     .lb .nav { position: absolute; top: 46%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.16); color: #fff; font-size: 26px; cursor: pointer; }
     .lb .prev { left: 8px; } .lb .next { right: 8px; }
+    /* Placed Hy-Vee order banner */
+    .order-banner { margin: 8px 0 10px; padding: 16px 18px; background: var(--green-soft); border: 1px solid rgba(31,107,82,.14); border-radius: 18px; color: var(--text); }
+    .order-banner-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+    .order-banner h2 { margin: 0; font-size: 19px; color: var(--green-dark); letter-spacing: -.2px; }
+    #orderPlaced { font-size: 13px; font-weight: 600; color: var(--green-dark); }
+    .order-banner p { margin: 5px 0 0; font-size: 14px; color: var(--text); }
+    .order-amounts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid rgba(31,107,82,.15); }
+    .order-amounts div { display: flex; align-items: baseline; gap: 6px; }
+    .order-amounts dt { font-size: 13px; color: var(--muted); }
+    .order-amounts dd { margin: 0; font-size: 15px; font-weight: 700; }
+    .order-amounts .order-total dt { color: var(--green-dark); font-weight: 700; }
+    .order-amounts .order-total dd { color: var(--green-dark); font-size: 19px; }
   </style>
 </head>
 <body>
@@ -431,6 +443,22 @@
   </div>
 
   <div id="groceriesView">
+  <div class="wrap" id="orderBannerWrap">
+    <section class="order-banner" id="orderBanner" aria-label="Hy-Vee order summary">
+      <div class="order-banner-head">
+        <h2>Hy-Vee Order <span id="orderNumber"></span></h2>
+        <span id="orderPlaced"></span>
+      </div>
+      <p id="orderPickup"></p>
+      <dl class="order-amounts">
+        <div><dt>Subtotal</dt><dd id="orderSubtotal">—</dd></div>
+        <div><dt>Tax</dt><dd id="orderTax">—</dd></div>
+        <div class="order-total"><dt>Total</dt><dd id="orderTotal">—</dd></div>
+      </dl>
+      <p id="orderNote" hidden></p>
+    </section>
+  </div>
+
   <nav class="filters" aria-label="Filter items">
     <div class="pill-scroll" id="filters">
       <button class="pill" type="button" data-filter="all" aria-pressed="true">All <span class="n" data-count="all"></span></button>
@@ -464,7 +492,7 @@
       <div class="r-head">
         <h2>Family Recipes</h2>
         <p>Easy meals for Gavin, Courtney &amp; Greyson, made from your grocery list.</p>
-        <div class="week-pill" id="weekPill">Week of Dec 20, 2026 · Refreshes every Sunday</div>
+        <div class="week-pill" id="weekPill">Dec 30, 2026 – Jan 3, 2027 · Refreshes every Sunday</div>
         <p class="week-note">Weekday breakfasts are grab-and-go for the car · Lunch &amp; dinner rotate weekly</p>
       </div>
       <div class="rfilters" id="rfilters" role="group" aria-label="Filter recipes">
@@ -595,7 +623,34 @@
       }
     }
 
+    // Hy-Vee order banner: update these amounts here when the final order figures are known.
+    // Leave subtotal, tax, or total as null until Hy-Vee confirms the updated order.
+    const HYVEE_ORDER = {
+      number: "46442838",
+      placed: "Placed Dec 30",
+      pickup: "Pickup today, Wed Dec 30, 5:30–6:00 PM at the 64th St Hy-Vee",
+      subtotal: null,
+      tax: null,
+      total: null
+    };
+    function renderOrderBanner() {
+      const o = HYVEE_ORDER;
+      document.getElementById("orderNumber").textContent = "#" + o.number;
+      document.getElementById("orderPlaced").textContent = o.placed;
+      document.getElementById("orderPickup").textContent = o.pickup;
+      const current = Math.round(items.filter(i => i.checked && !isCostco(i)).reduce((a, i) => a + Number(i.line_total || 0), 0) * 100) / 100;
+      const subtotal = o.subtotal !== null ? o.subtotal : (items.length ? current : null);
+      const put = (id, v) => { document.getElementById(id).textContent = v === null ? "Pending" : money(v); };
+      put("orderSubtotal", subtotal);
+      put("orderTax", o.tax);
+      put("orderTotal", o.total);
+      const note = document.getElementById("orderNote");
+      note.hidden = o.total !== null;
+      note.textContent = "Order updated. Final tax and total will appear here once confirmed.";
+    }
+
     function updateTotals() {
+      renderOrderBanner();
       const kept = items.filter(i => i.checked);
       const hv = kept.filter(i => !isCostco(i));
       const co = kept.filter(i => isCostco(i));
@@ -733,7 +788,7 @@
       row.dataset.id = it.id;
       const linkLabel = costco ? "Costco ↗" : "Hy-Vee ↗";
       const dname = displayName(it);
-      const src = 'img/' + encodeURIComponent(it.id) + '.jpg';
+      const src = 'img/' + encodeURIComponent(it.id) + '.jpg' + '?v=46442838';
       row.innerHTML =
         '<div class="photo-wrap">' +
           '<label class="check"><input type="checkbox" data-check="' + esc(it.id) + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(dname) + '" />' +
@@ -971,7 +1026,7 @@
       const it = items.find(x => x.id === lbIds[lbCur]);
       if (!it) return;
       const costco = isCostco(it);
-      lbImg.src = 'img/' + encodeURIComponent(it.id) + '.jpg';
+      lbImg.src = 'img/' + encodeURIComponent(it.id) + '.jpg' + '?v=46442838';
       lbImg.alt = displayName(it);
       const recs = (recipeMap[it.id] || []).map(r => '<span class="item-recipe-pill" data-meal="' + esc(r.meal) + '">' + esc(r.title) + '</span>').join("");
       lbCap.innerHTML = esc(displayName(it)) +
