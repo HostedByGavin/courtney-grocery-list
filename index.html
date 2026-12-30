@@ -788,7 +788,7 @@
       row.dataset.id = it.id;
       const linkLabel = costco ? "Costco ↗" : "Hy-Vee ↗";
       const dname = displayName(it);
-      const src = 'img/' + encodeURIComponent(it.id) + '.jpg' + '?v=46442838';
+      const src = 'img/' + encodeURIComponent(it.id) + '.jpg' + '?v=46442838-tamari';
       row.innerHTML =
         '<div class="photo-wrap">' +
           '<label class="check"><input type="checkbox" data-check="' + esc(it.id) + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(dname) + '" />' +
@@ -1026,7 +1026,7 @@
       const it = items.find(x => x.id === lbIds[lbCur]);
       if (!it) return;
       const costco = isCostco(it);
-      lbImg.src = 'img/' + encodeURIComponent(it.id) + '.jpg' + '?v=46442838';
+      lbImg.src = 'img/' + encodeURIComponent(it.id) + '.jpg' + '?v=46442838-tamari';
       lbImg.alt = displayName(it);
       const recs = (recipeMap[it.id] || []).map(r => '<span class="item-recipe-pill" data-meal="' + esc(r.meal) + '">' + esc(r.title) + '</span>').join("");
       lbCap.innerHTML = esc(displayName(it)) +
